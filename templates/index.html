@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block meta %}{{ ui::page_meta(text::INDEX_TITLE, text::INDEX_DESCRIPTION) }}{% endblock %}
+{% block robots %}{% endblock %}
+{% block structured_data %}<script type="application/ld+json">{{ json_ld|safe }}</script>{% endblock %}
+{% block canonical %}<link rel="canonical" href="{{ crate::env::site_url() }}/">
+<meta property="og:url" content="{{ crate::env::site_url() }}/">{% endblock %}
+{% block body_attrs %}{% if let Some(me) = session %} data-session-profile-username="{{ me.username }}"{% endif %}{% endblock %}
+{% block content %}
+    <div class="c-page">
+      <section class="c-stack c-stack--lg">
+        <div class="c-hero">
+          <h1 class="c-hero__title">{{ text::HERO_TITLE }}</h1>
+          <p class="c-hero__text">{{ text::HERO_SUBTITLE }}</p>
+          {% if let Some(me) = session %}
+          <a href="/github/{{ me.username }}" class="c-button c-button--secondary c-button--lg">
+            <img class="c-avatar c-avatar--sm" src="{{ crate::web::pages::avatar_url(&me.provider_user_id, 48) }}" width="24" height="24" alt="{{ me.username }}">
+            {{ text::HERO_VIEW_STATISTICS }}
+          </a>
+          {% else %}
+          <a href="/login/github" class="c-button c-button--secondary c-button--lg">
+            <img class="c-button__icon" src="{{ crate::web::pages::asset_url("img/icons/github.svg") }}" width="24" height="24" alt="">
+            {{ text::NAV_SIGN_IN }}
+          </a>
+          <p class="c-hero__note">{{ text::HERO_NOTE }}</p>
+          {% endif %}
+        </div>
+      </section>
+
+      <section class="c-stack c-stack--lg">
+        <div class="c-stack">
+          <div class="c-section__head">
+            <h2 class="c-section__title">{{ text::EXAMPLE_BADGE_TITLE }}</h2>
+            <p class="c-section__text">{{ text::EXAMPLE_BADGE_TEXT }}</p>
+          </div>
+          <div class="c-counters c-counters--lg">
+            {{ ui::counter(text::BADGE_VIEWS_PER_DAY, 17) }}
+            {{ ui::counter(text::BADGE_VIEWS_PER_WEEK, 328) }}
+            {{ ui::counter(text::BADGE_VIEWS_PER_MONTH, 986) }}
+            {{ ui::counter(text::BADGE_TOTAL_VIEWS, 48656) }}
+          </div>
+          <p><a href="/badges" class="c-link">{{ text::BADGES_MORE_LINK }}</a></p>
+        </div>
+      </section>
+
+      {% include "guide.html" %}
+
+      {% if !history.is_empty() %}
+      <section class="c-stack c-stack--lg">
+        <div class="c-page-header">
+          <div>
+            <h2 class="c-page-header__title c-page-header__title--strong">{{ text::HISTORY_TITLE }}</h2>
+            <p class="c-page-header__text">{{ text::HISTORY_SUBTITLE }}</p>
+          </div>
+        </div>
+        <div class="c-userlist">
+          <div class="c-userlist__head">
+            <span>{{ text::HISTORY_USER }}</span>
+            <span>{{ text::HISTORY_BADGE }}</span>
+            <span class="c-userlist__time">{{ text::HISTORY_TIME }}</span>
+          </div>
+          <ul class="c-userlist__rows">
+            {% for row in history %}
+            <li class="c-userlist__row">
+              <div class="c-userlist__user">
+                <img class="c-avatar" src="{{ crate::web::pages::avatar_url(&row.provider_user_id, 56) }}" width="48" height="48" alt="{{ row.username }}">
+                <div class="c-userlist__info">
+                  <div class="c-userlist__name">{{ row.username }}</div>
+                  <a href="/github/{{ row.username }}" class="c-iconlink"><img class="c-iconlink__icon" src="{{ crate::web::pages::asset_url("img/brand/logo-mark.svg") }}" width="16" height="16" alt=""><span class="c-iconlink__text">{{ crate::env::site_host() }}/github/{{ row.username }}</span></a>
+                  <a href="https://github.com/{{ row.username }}" class="c-iconlink"><img class="c-iconlink__icon" src="{{ crate::web::pages::asset_url("img/icons/github.svg") }}" width="16" height="16" alt=""><span class="c-iconlink__text">github.com/{{ row.username }}</span></a>
+                </div>
+              </div>
+              <div class="c-counters">
+                {{ ui::counter(text::BADGE_VIEWS_PER_DAY, row.day) }}
+                {{ ui::counter(text::BADGE_PER_WEEK, row.week) }}
+                {{ ui::counter(text::BADGE_PER_MONTH, row.month) }}
+              </div>
+              <div class="c-userlist__time">{{ row.created_at }}</div>
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </section>
+      {% endif %}
+
+      {% if session.is_none() %}
+      <section class="c-stack c-stack--lg">
+        <div class="c-card c-card--roomy c-stack">
+          <h2 class="c-card__title">{{ text::HOME_LAZY_TITLE }}</h2>
+          <p class="c-card__text">{{ text::HOME_LAZY_TEXT }}</p>
+          <p>
+            <a href="/login/github" class="c-button c-button--secondary c-button--lg">
+              <img class="c-button__icon" src="{{ crate::web::pages::asset_url("img/icons/github.svg") }}" width="24" height="24" alt="">
+              {{ text::NAV_SIGN_IN }}
+            </a>
+          </p>
+        </div>
+      </section>
+
+      {% endif %}
+
+      <section class="c-stack c-stack--lg">
+        <div class="c-stack">
+          <div class="c-section__head">
+            <h2 class="c-section__title">{{ text::EXAMPLE_STATS_TITLE }}</h2>
+            <p class="c-section__text">{{ text::EXAMPLE_STATS_TEXT }}</p>
+          </div>
+          <div class="c-card c-card--roomy"><div class="c-chart-box">{{ example_views_chart|safe }}</div></div>
+        </div>
+      </section>
+
+      <section class="c-stack c-stack--lg">
+        <div class="c-columns c-columns--3">
+          <div class="c-card c-card--roomy c-stack">
+            <h2 class="c-card__title">{{ text::WHY_PRIVACY_TITLE }}</h2>
+            <p class="c-card__text">{{ text::WHY_PRIVACY_TEXT }}</p>
+          </div>
+          <div class="c-card c-card--roomy c-stack">
+            <h2 class="c-card__title">{{ text::WHY_OPEN_TITLE }}</h2>
+            <p class="c-card__text">{{ text::WHY_OPEN_TEXT }}</p>
+          </div>
+          <div class="c-card c-card--roomy c-stack">
+            <h2 class="c-card__title">{{ text::WHY_COUNT_TITLE }}</h2>
+            <p class="c-card__text">{{ text::WHY_COUNT_TEXT }}</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="c-stack c-stack--lg">
+        <div class="c-section__head">
+          <h2 class="c-section__title">{{ text::HOME_FAQ_HEADING }}</h2>
+        </div>
+        {% for item in faq %}
+        <div class="c-card c-card--roomy c-stack">
+          <h3 class="c-card__title">{{ item.question }}</h3>
+          <p class="c-card__text">{{ item.answer }}</p>
+        </div>
+        {% endfor %}
+        <p><a href="/faq" class="c-link">{{ text::FAQ_ALL_LINK }}</a></p>
+      </section>
+
+      {% if session.is_none() %}
+      <section class="c-stack c-stack--lg">
+        <div class="c-card c-card--roomy c-stack">
+          <h2 class="c-card__title">{{ text::HOME_READY_TITLE }}</h2>
+          <p class="c-card__text">{{ text::HOME_READY_TEXT }}</p>
+          <p>
+            <a href="/login/github" class="c-button c-button--secondary c-button--lg">
+              <img class="c-button__icon" src="{{ crate::web::pages::asset_url("img/icons/github.svg") }}" width="24" height="24" alt="">
+              {{ text::NAV_SIGN_IN }}
+            </a>
+          </p>
+        </div>
+      </section>
+      {% endif %}
+    </div>
+{% endblock %}
+{% block scripts %}<script src="{{ crate::web::pages::asset_url("guide.js") }}" defer></script>{% endblock %}

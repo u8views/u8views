@@ -1,0 +1,40 @@
+[package]
+name = "u8views"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+default-run = "mainserver"
+# no auto-discovery: every binary is listed here on purpose
+autobins = false
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "mainserver"
+path = "src/bin/mainserver.rs"
+
+[dependencies]
+askama = "0.16"
+axum = "0.8"
+base64 = { version = "0.23", default-features = false, features = ["std"] }
+getrandom = "0.4"
+# rustls only (deny.toml bans openssl). The root certificates are those of the system (ca-certificates-bundle of the Alpine image)
+reqwest = { version = "0.13", default-features = false, features = ["json", "form", "rustls"] }
+serde_json = "1"
+sha2 = "0.11"
+serde = { version = "1", features = ["derive"] }
+# No TLS feature on purpose: PostgreSQL runs next to the application (same host / Compose network).
+sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "postgres", "migrate", "macros", "derive", "time"] }
+time = { version = "0.3", default-features = false, features = ["std"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal", "sync"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "env-filter", "ansi"] }
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }
+
+[lints.clippy]
+dbg_macro = "deny"
+todo = "warn"
+unwrap_used = "warn"

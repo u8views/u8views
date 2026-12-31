@@ -1,0 +1,68 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT p.id AS id, p.provider_user_id AS provider_user_id, p.username AS username\n        FROM profile_username_history AS h\n        INNER JOIN profiles AS p ON p.id = h.profile_id\n        WHERE h.provider = $1\n          AND h.username_lower = LOWER($2)\n          AND p.deletion_requested_at IS NULL\n        ORDER BY h.last_seen_at DESC\n        LIMIT 1\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "profiles",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "provider_user_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "profiles",
+            "name": "provider_user_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "username",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "profiles",
+            "name": "username"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        {
+          "Custom": {
+            "name": "git_provider",
+            "kind": {
+              "Enum": [
+                "github",
+                "gitlab",
+                "codeberg",
+                "gitea_com",
+                "bitbucket",
+                "sourcehut",
+                "gitee"
+              ]
+            }
+          }
+        },
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "e4af051d65294cb425f357289f10f2a33886d08fe44833262229cb148bcc29db"
+}

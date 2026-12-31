@@ -1,0 +1,20 @@
+{% let p = part %}<svg width="{{ p.width() }}" height="24" viewBox="0 0 {{ p.width() }} 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <g>
+    <clipPath id="{{ p.clip_id }}">
+      <rect x="{{ p.x }}" width="{{ p.width() }}" height="24" rx="4"></rect>
+    </clipPath>
+    <g clip-path="url(#{{ p.clip_id }})">
+      <rect x="{{ p.x }}" width="{{ p.label_width }}" height="24" fill="#24292F"></rect>
+      <rect x="{{ p.x + p.label_width }}" width="{{ p.count_width }}" height="24" fill="#6D96FF"></rect>
+    </g>
+    <g
+      fill="#fff"
+      text-anchor="middle"
+      font-family="DejaVu Sans,Verdana,Geneva,sans-serif"
+      font-size="14"
+    >
+      <text x="{{ p.label_x }}" y="16">{{ p.label }}</text>
+      <text x="{{ p.count_x }}" y="16">{{ p.count }}</text>
+    </g>
+  </g>
+</svg>

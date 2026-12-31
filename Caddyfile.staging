@@ -1,0 +1,71 @@
+# STAGING (staging.u8views.com): `just ship` with U8VIEWS_TARGET=staging puts this file on the server as `Caddyfile` (production uses
+# `Caddyfile`). Same as production except the host, no www, and nothing may be indexed. TLS certificates: Caddy itself (Let's Encrypt),
+# stored in the caddy_data volume.
+{
+    # admin API only on a unix socket inside the container (no port): `just caddy-reload` applies a changed Caddyfile without
+    # dropping connections
+    admin unix//run/caddy-admin.sock
+    servers {
+        # slow clients (slowloris) must not hold memory and file descriptors: the request body is capped at 1 MB (below) and there
+        # are no uploads, so these limits cut off no legitimate visitor; no `write` limit (it would also cut long responses)
+        timeouts {
+            read_header 10s
+            read_body 30s
+            # an open connection costs memory: the unused ones go soon (see mem_limit of caddy in docker-compose.yml)
+            idle 30s
+        }
+        # When the DNS records go through the Cloudflare proxy, trust it and read the client address from its header here:
+        #   trusted_proxies static <Cloudflare ranges>
+        #   client_ip_headers CF-Connecting-IP
+        # Until then every request comes straight from the client and nothing is trusted.
+    }
+}
+
+# Every site: HSTS (a year; without includeSubDomains / preload for now, those are hard to undo), nosniff and the referrer policy
+# on every response (badges, JSON, static files, errors), compression, and no request body above 1 MB. The Content-Security-Policy
+# (which also forbids framing) comes from the application, on the HTML pages it renders.
+(common) {
+    encode zstd gzip
+    header Strict-Transport-Security "max-age=31536000"
+    header X-Content-Type-Options "nosniff"
+    header Referrer-Policy "strict-origin-when-cross-origin"
+    request_body {
+        max_size 1MB
+    }
+}
+
+staging.u8views.com {
+    import common
+
+    # staging only: every request in the container log (`docker logs u8views_caddy`): the client address, the User-Agent (github-camo),
+    # the status, the size and the duration. This is how to see what GitHub's image proxy did with a badge
+    log {
+        output stdout
+        format json
+    }
+
+    # a test server is not for search engines: neither the pages nor the badges are indexed, robots.txt says so too
+    header X-Robots-Tag "noindex, nofollow"
+    handle /robots.txt {
+        # a heredoc: a quoted string would keep the backslash-n literally
+        respond <<ROBOTS
+            User-agent: *
+            Disallow: /
+            ROBOTS 200
+    }
+
+    handle {
+        reverse_proxy mainserver:8080 {
+            health_uri      /healthz
+            health_interval 10s
+            health_timeout  5s
+
+            # a deploy recreates mainserver: requests wait for it instead of failing
+            lb_try_duration 30s
+            lb_try_interval 1s
+
+            # the application takes the LAST X-Forwarded-For element (guard::client_key): put the trusted client address there, whatever the client sent is dropped
+            header_up X-Forwarded-For {client_ip}
+        }
+    }
+}

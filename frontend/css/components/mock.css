@@ -1,0 +1,277 @@
+/* Mock: .c-gh is an imitation of a GitHub page (the new repository form, the profile README); it keeps GitHub's own light colors
+   (--color-gh-*) in both themes. It is decoration for the steps, so it uses small fixed sizes. */
+.c-gh {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  color: var(--color-gh-text);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-normal);
+  background: var(--color-gh-bg);
+  border-radius: var(--radius-md);
+}
+
+.c-gh__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+
+.c-gh__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.c-gh__label {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+}
+
+.c-gh__star {
+  color: var(--color-danger);
+}
+
+.c-gh__box {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  background: var(--color-gh-bg-subtle);
+  border: 1px solid var(--color-gh-border);
+  border-radius: var(--radius-sm);
+}
+
+.c-gh__box img {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-pill);
+}
+
+.c-gh__slash {
+  padding-bottom: var(--space-2);
+  font-size: var(--font-size-lg);
+}
+
+.c-gh__note {
+  margin: 0;
+  padding: var(--space-4);
+  background: var(--color-gh-info-bg);
+  border: 1px solid var(--color-gh-info-border);
+  border-radius: var(--radius-md);
+}
+
+.c-gh__note--success {
+  background: var(--color-gh-success-bg);
+  border-color: var(--color-gh-success-border);
+}
+
+.c-gh__strong {
+  font-weight: var(--font-weight-semibold);
+}
+
+.c-gh__create {
+  align-self: flex-start;
+  padding: var(--space-1) var(--space-3);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-inverse-text);
+  text-decoration: none;
+  background: var(--color-gh-button);
+  border: 1px solid var(--color-gh-button-border);
+  border-radius: var(--radius-md);
+}
+
+.c-gh__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--color-gh-border);
+}
+
+.c-gh__tab {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-2) var(--space-1);
+  font-size: var(--font-size-xs);
+  color: var(--color-gh-text);
+  text-decoration: none;
+}
+
+.c-gh__tab.is-current {
+  border-bottom: 2px solid var(--color-gh-tab);
+}
+
+.c-gh__profile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.c-gh__side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.c-gh__avatar {
+  width: 96px;
+  height: 96px;
+  border-radius: var(--radius-pill);
+}
+
+.c-gh__name {
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-gh-text-muted);
+}
+
+.c-gh__button {
+  display: block;
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--font-size-xs);
+  color: var(--color-gh-text);
+  text-align: center;
+  text-decoration: none;
+  background: var(--color-gh-bg-subtle);
+  border: 1px solid var(--color-gh-border);
+  border-radius: var(--radius-md);
+}
+
+.c-gh__main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.c-gh__card {
+  position: relative;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-gh-border);
+  border-radius: var(--radius-md);
+}
+
+.c-gh__card-title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-size-xs);
+}
+
+.c-gh__edit {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+}
+
+.c-gh__heading {
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+}
+
+.c-gh__repo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-3) var(--space-5);
+  border: 1px solid var(--color-gh-border);
+  border-radius: var(--radius-md);
+}
+
+.c-gh__repo a {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-gh-link);
+  text-decoration: none;
+}
+
+.c-gh__chip {
+  padding: 0 var(--space-2);
+  font-size: var(--font-size-xs);
+  color: var(--color-gh-text-muted);
+  border: 1px solid var(--color-gh-border);
+  border-radius: var(--radius-pill);
+}
+
+.c-gh__file {
+  overflow: hidden;
+  border: 1px solid var(--color-gh-border);
+  border-radius: var(--radius-md);
+}
+
+.c-gh__file-tabs {
+  display: flex;
+  background: var(--color-gh-bg-subtle);
+  border-bottom: 1px solid var(--color-gh-border);
+}
+
+.c-gh__file-tab {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--font-size-xs);
+}
+
+.c-gh__file-tab.is-current {
+  background: var(--color-gh-bg);
+  border-right: 1px solid var(--color-gh-border);
+}
+
+.c-gh__code {
+  margin: 0;
+  list-style: decimal;
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-7);
+  font-size: var(--font-size-xs);
+  color: var(--color-gh-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.c-gh__code li {
+  padding-left: var(--space-2);
+  color: var(--color-gh-text);
+}
+
+@media (min-width: 768px) {
+  .c-gh__profile {
+    flex-direction: row;
+    gap: var(--space-5);
+  }
+
+  .c-gh__side {
+    flex: none;
+    width: 180px;
+  }
+
+  .c-gh__avatar {
+    width: 160px;
+    height: 160px;
+  }
+}
+
+.c-gh__select,
+.c-gh__input {
+  min-width: 0;
+  color: inherit;
+  font: inherit;
+  background: transparent;
+  border: 0;
+}
+
+.c-gh__select {
+  cursor: pointer;
+}
+
+.c-gh__ok {
+  flex: none;
+  color: var(--color-success);
+}

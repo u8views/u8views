@@ -1,0 +1,55 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        WITH\n            stale AS (\n                SELECT c.profile_id AS profile_id\n                FROM profile_view_counters AS c\n                WHERE c.profile_id = $1\n                  AND c.windows_hour < $2\n                FOR NO KEY UPDATE SKIP LOCKED\n            ),\n            refreshed AS (\n                UPDATE profile_view_counters AS c\n                SET windows_hour = $2,\n                    hour_views   = s.hour_views,\n                    day_views    = s.day_views,\n                    week_views   = s.week_views,\n                    month_views  = s.month_views\n                FROM stale AS st\n                    INNER JOIN LATERAL (SELECT COALESCE(SUM(h.views) FILTER (WHERE h.hour >= $2), 0)::BIGINT AS hour_views,\n                                               COALESCE(SUM(h.views) FILTER (WHERE h.hour >= $3), 0)::BIGINT AS day_views,\n                                               COALESCE(SUM(h.views) FILTER (WHERE h.hour >= $4), 0)::BIGINT AS week_views,\n                                               COALESCE(SUM(h.views), 0)::BIGINT                             AS month_views\n                                        FROM profile_hourly_views AS h\n                                        WHERE h.profile_id = st.profile_id\n                                          AND h.hour >= $5) AS s ON TRUE\n                WHERE c.profile_id = st.profile_id\n                RETURNING c.profile_id AS profile_id, c.total_views AS total_views, c.hour_views AS hour_views,\n                          c.day_views AS day_views, c.week_views AS week_views, c.month_views AS month_views\n            )\n        SELECT COALESCE(f.total_views, c.total_views) AS \"total!\",\n               COALESCE(f.hour_views, CASE WHEN c.windows_hour = $2 THEN c.hour_views ELSE COALESCE(s.hour_views, 0)::BIGINT END)    AS \"hour!\",\n               COALESCE(f.day_views, CASE WHEN c.windows_hour = $2 THEN c.day_views ELSE COALESCE(s.day_views, 0)::BIGINT END)      AS \"day!\",\n               COALESCE(f.week_views, CASE WHEN c.windows_hour = $2 THEN c.week_views ELSE COALESCE(s.week_views, 0)::BIGINT END)   AS \"week!\",\n               COALESCE(f.month_views, CASE WHEN c.windows_hour = $2 THEN c.month_views ELSE COALESCE(s.month_views, 0)::BIGINT END) AS \"month!\"\n        FROM profile_view_counters AS c\n            LEFT JOIN refreshed AS f ON f.profile_id = c.profile_id\n            LEFT JOIN LATERAL (SELECT SUM(h.views) FILTER (WHERE h.hour >= $2) AS hour_views,\n                                      SUM(h.views) FILTER (WHERE h.hour >= $3) AS day_views,\n                                      SUM(h.views) FILTER (WHERE h.hour >= $4) AS week_views,\n                                      SUM(h.views)                             AS month_views\n                               FROM profile_hourly_views AS h\n                               WHERE h.profile_id = c.profile_id\n                                 AND h.hour >= $5\n                                 AND c.windows_hour <> $2\n                                 AND f.profile_id IS NULL) AS s ON TRUE\n        WHERE c.profile_id = $1\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "total!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "hour!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "day!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "week!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "month!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Timestamptz",
+        "Timestamptz",
+        "Timestamptz",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "d65880b4468d5e8dcf69b4e3f96020aae1330dd812326a1054cf6e6289e3331d"
+}

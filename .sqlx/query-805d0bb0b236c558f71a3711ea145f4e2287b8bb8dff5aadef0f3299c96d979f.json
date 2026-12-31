@@ -1,0 +1,32 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT g.hour AS \"hour!\",\n               COALESCE(h.views, 0)::BIGINT AS \"views!\"\n        FROM GENERATE_SERIES($2::TIMESTAMPTZ, $3::TIMESTAMPTZ, '1 hour'::INTERVAL) AS g (hour)\n            LEFT JOIN profile_hourly_views AS h\n                      ON h.profile_id = $1 AND h.hour = g.hour\n        ORDER BY g.hour\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "hour!",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "views!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Timestamptz",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "805d0bb0b236c558f71a3711ea145f4e2287b8bb8dff5aadef0f3299c96d979f"
+}

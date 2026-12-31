@@ -1,0 +1,95 @@
+/* Copy block: a title, a snippet to copy and the copy button (frontend/js/guide.js finds .js-copy-code-button, .js-code-for-copy,
+   .js-copy-code-check and .js-copy-code-done). After a click the script adds .is-copied to the button for two seconds and swaps the icons. */
+.c-copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.c-copy__title {
+  margin: 0;
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-tight);
+}
+
+.c-copy__box {
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  min-height: 189px;
+  padding: var(--space-5);
+  background: var(--color-bg-surface);
+  border-radius: var(--radius-lg);
+}
+
+.c-copy__text {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-relaxed);
+  overflow-wrap: anywhere;
+}
+
+.c-copy__button {
+  flex: none;
+  padding: var(--space-2);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.c-copy__button:hover {
+  background: var(--color-bg-hover);
+}
+
+.c-copy__button.is-copied {
+  background: var(--color-success-bg);
+  border-color: var(--color-success-bd);
+}
+
+.c-copy__icon {
+  display: block;
+  filter: var(--icon-filter);
+}
+
+.c-copy__done {
+  display: none;
+  filter: none;
+}
+
+.c-copy__button.is-copied .c-copy__icon {
+  display: none;
+}
+
+.c-copy__button.is-copied .c-copy__done {
+  display: block;
+}
+
+/* A text of several lines (ui::snippet_box): the line breaks are kept and the box is only as high as the text. */
+.c-copy__text--pre {
+  white-space: pre-wrap;
+}
+
+.c-copy--compact .c-copy__box {
+  min-height: 0;
+}
+
+/* Locked: a placeholder instead of the real code (for a visitor who has not signed in). The text is blurred and cannot be selected;
+   put aria-hidden on it and a sign-in button over the block. */
+.c-copy--locked .c-copy__text {
+  filter: blur(var(--blur-lock));
+  user-select: none;
+  pointer-events: none;
+}
+
+@media (min-width: 768px) {
+  .c-copy__box {
+    padding: var(--space-6);
+  }
+}

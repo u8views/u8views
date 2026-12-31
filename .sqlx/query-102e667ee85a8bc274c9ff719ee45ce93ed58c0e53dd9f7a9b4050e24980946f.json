@@ -1,0 +1,31 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT COUNT(DISTINCT h.profile_id) FILTER (WHERE h.hour >= $1) AS \"day!\",\n               COUNT(DISTINCT h.profile_id) AS \"week!\"\n        FROM profile_hourly_views AS h\n        WHERE h.hour >= $2\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "day!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "week!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Timestamptz",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "102e667ee85a8bc274c9ff719ee45ce93ed58c0e53dd9f7a9b4050e24980946f"
+}

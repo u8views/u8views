@@ -1,0 +1,78 @@
+/* Design tokens (design system; rules and catalog: docs/design-system.md).
+   The colors are the roles of themes.css (per theme: light, dark, system); this file holds the scales: spacing, radius, type, shadow, layers,
+   motion, containers. Pages and components use only the tokens: no hex, rgba() or bare values for an axis that has a token here. */
+:root {
+  /* the series of a chart follows the text color */
+  --color-chart-series: var(--color-text);
+
+  /* spacing: 4-based; 104 is the section gap of the original design */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 40px;
+  --space-8: 64px;
+  --space-9: 104px;
+
+  /* radius */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  /* typography: Inter; weights 400 / 500 / 600 only */
+  --font-sans: "Inter", arial, helvetica neue, helvetica, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-size-xs: 12px;
+  --font-size-sm: 14px;
+  --font-size-md: 16px;
+  --font-size-lg: 18px;
+  --font-size-xl: 22px;
+  --font-size-2xl: 24px;
+  --font-size-3xl: 32px;
+  --font-size-4xl: 40px;
+  --font-size-5xl: 48px;
+  --font-size-6xl: 64px; /* the hero title only */
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --line-height-tight: 120%;
+  --line-height-normal: 140%;
+  --line-height-relaxed: 160%;
+
+  /* blur of a locked placeholder (c-copy--locked) */
+  --blur-lock: 5px;
+
+  /* elevation, layers, motion */
+  --shadow-1: 0 4px 12px rgba(134, 132, 177, 0.1);
+  --shadow-2: 0 8px 24px rgba(134, 132, 177, 0.2);
+  --z-header: 10;
+  --z-menu: 20;
+  --z-modal: 30;
+  --duration-fast: 150ms;
+  --duration-base: 300ms;
+
+  /* containers */
+  --container-public: 1216px;
+  --container-admin: 1440px;
+  --container-prose: 760px;
+}
+
+/* A visible focus ring for keyboard users, one for every control (the original reset only removed the ring for the mouse). */
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  :before,
+  :after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

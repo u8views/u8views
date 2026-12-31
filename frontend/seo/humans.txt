@@ -1,0 +1,35 @@
+/* TEAM */
+    Name: Yaroslav Podorvanov
+    Role: Back-end Developer
+    Profile: https://github.com/YaroslavPodorvanov
+    From: Ukraine
+
+    Name: Victor Poprozhuk
+    Role: Front-end Developer
+    Profile: https://github.com/VictorPoprozhuk
+    From: Ukraine
+
+    Name: Anastasiia Sihetii
+    Role: Designer
+    Profile: https://github.com/AnastasiiaSihetii
+    From: Ukraine
+
+    Name: Dmitry Shylov
+    Role: Back-end Developer
+    Profile: https://github.com/dmitry-shylov
+    From: Ukraine
+
+/* SITE */
+    Tools:
+        Back-end:
+            Rust:
+                https://github.com/tokio-rs/axum
+                https://github.com/transact-rs/sqlx
+                https://github.com/askama-rs/askama
+            PostgreSQL
+        Front-end:
+            Plain CSS and JavaScript, charts are server-side SVG
+        Favicon:
+            https://www.favicon-generator.org/
+
+Inspired by https://humanstxt.org/humans.txt

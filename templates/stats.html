@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block meta %}{{ ui::page_meta(text::STATS_TITLE, text::STATS_DESCRIPTION) }}{% endblock %}
+{% block robots %}{% endblock %}
+{% block canonical %}<link rel="canonical" href="{{ crate::env::site_url() }}/stats">
+<meta property="og:url" content="{{ crate::env::site_url() }}/stats">{% endblock %}
+{% block body_attrs %}{% if let Some(me) = session %} data-session-profile-username="{{ me.username }}"{% endif %}{% endblock %}
+{% block content %}
+    <div class="c-page">
+      <section class="c-stack c-stack--lg">
+        <div class="c-page-header">
+          <div>
+            <h1 class="c-page-header__title">{{ text::STATS_HEADING }}</h1>
+            <p class="c-page-header__text">{{ text::STATS_TEXT }}</p>
+          </div>
+        </div>
+        <div class="c-stack c-stack--lg">
+          <div class="c-section__head">
+            <h2 class="c-section__title">{{ text::STATS_GROWTH_HEADING }}</h2>
+            <p class="c-section__text">{{ text::STATS_GROWTH_TEXT }}</p>
+          </div>
+          <div class="c-counters c-counters--lg">
+            {{ ui::counter(text::STATS_PROFILES, totals.profiles) }}
+            {{ ui::counter(text::STATS_NEW_WEEK, totals.new_this_week) }}
+            {{ ui::counter(text::STATS_FRIENDS, friends) }}
+            {{ ui::counter(text::STATS_REFERRERS, totals.referrers) }}
+            {{ ui::counter(text::STATS_WITH_COUNTER, totals.with_counter_in_readme) }}
+            {% if !since.is_empty() %}{{ ui::counter(text::STATS_SINCE, since) }}{% endif %}
+          </div>
+          <div class="c-card c-card--roomy c-stack">
+            <h3 class="c-card__title">{{ text::STATS_PROFILES_HEADING }}</h3>
+            <div class="c-chart-box">{{ profiles_chart|safe }}</div>
+          </div>
+          <div class="c-card c-card--roomy c-stack">
+            <h3 class="c-card__title">{{ text::STATS_DAILY_HEADING }}</h3>
+            <div class="c-chart-box">{{ chart|safe }}</div>
+          </div>
+        </div>
+
+        <div class="c-stack c-stack--lg">
+          <div class="c-section__head">
+            <h2 class="c-section__title">{{ text::STATS_VIEWS_HEADING }}</h2>
+            <p class="c-section__text">{{ text::STATS_VIEWS_TEXT }}</p>
+          </div>
+          <div class="c-counters c-counters--lg">
+            {{ ui::counter(text::STATS_VIEWS, totals.views) }}
+            {{ ui::counter(text::STATS_ACTIVE_DAY, insights.active_day) }}
+            {{ ui::counter(text::STATS_ACTIVE_WEEK, insights.active_week) }}
+            {{ ui::counter(text::STATS_MEDIAN, insights.distribution.median) }}
+            {{ ui::counter(text::STATS_OVER_100, insights.distribution.over_100) }}
+            {{ ui::counter(text::STATS_OVER_1000, insights.distribution.over_1000) }}
+            {{ ui::counter(text::STATS_OVER_10000, insights.distribution.over_10000) }}
+          </div>
+          <div class="c-card c-card--roomy c-stack">
+            <h3 class="c-card__title">{{ text::STATS_MONTHS_HEADING }}</h3>
+            <p class="c-card__text">{{ text::STATS_MONTHS_NOTE }}</p>
+            <div class="c-chart-box">{{ months_chart|safe }}</div>
+            <div class="c-table-wrap">
+              <table class="c-table c-table--dense">
+                <thead>
+                  <tr>
+                    <th>{{ text::STATS_COL_MONTH }}</th>
+                    <th class="c-table__num">{{ text::STATS_COL_VIEWS }}</th>
+                    <th class="c-table__num">{{ text::STATS_COL_ACTIVE }}</th>
+                    <th class="c-table__num">{{ text::STATS_COL_PER_PROFILE }}</th>
+                    <th class="c-table__num">{{ text::STATS_COL_NEW }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for row in months %}
+                  <tr>
+                    <td>{{ row.month }}</td>
+                    <td class="c-table__num">{{ row.views }}</td>
+                    <td class="c-table__num">{{ row.active_profiles }}</td>
+                    <td class="c-table__num">{{ row.per_profile }}</td>
+                    <td class="c-table__num">{{ row.new_profiles }}</td>
+                  </tr>
+                  {% else %}
+                  <tr><td class="c-table__empty" colspan="5">{{ text::STATS_COL_EMPTY }}</td></tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="c-card c-card--roomy c-stack">
+            <h3 class="c-card__title">{{ text::STATS_HEATMAP_HEADING }}</h3>
+            <p class="c-card__text">{{ text::STATS_HEATMAP_TEXT }}</p>
+            <div class="c-chart-box">{{ heatmap|safe }}</div>
+          </div>
+        </div>
+
+        <div class="c-stack c-stack--lg">
+          <div class="c-section__head">
+            <h2 class="c-section__title">{{ text::STATS_ENGINE_HEADING }}</h2>
+            <p class="c-section__text">{{ text::STATS_ENGINE_TEXT }}</p>
+          </div>
+          <div class="c-counters c-counters--lg">
+            {{ ui::counter(text::STATS_ENGINE_TABLE, table_total) }}
+            {{ ui::counter(text::STATS_ENGINE_INDEXES, table_indexes) }}
+            {{ ui::counter(text::STATS_ENGINE_ROWS, table_rows) }}
+            {{ ui::counter(text::STATS_ENGINE_PER_PROFILE, table_per_profile) }}
+            {{ ui::counter(text::STATS_ENGINE_DATABASE, database) }}
+          </div>
+        </div>
+      </section>
+      {% if session.is_none() %}
+      <section class="c-callout c-callout--surface">
+        <div>
+          <h2 class="c-callout__title">{{ text::PROFILE_ACTION_TITLE }}</h2>
+          <p class="c-callout__text">{{ text::PROFILE_ACTION_SUBTITLE }}</p>
+        </div>
+        <a href="/login/github" class="c-button c-button--lg">
+          <img src="{{ crate::web::pages::asset_url("img/icons/github-white.svg") }}" width="24" height="24" alt="">
+          {{ text::NAV_SIGN_IN }}
+        </a>
+      </section>
+      {% endif %}
+    </div>
+{% endblock %}

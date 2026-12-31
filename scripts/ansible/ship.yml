@@ -1,0 +1,99 @@
+---
+# "Shipped" deploy: the binary built on the laptop and every file the stack needs, rsync'ed into /var/www/u8views: no git, no registry
+# image. The stage directory (dist/ship) is made by `just ship-build`; run the whole thing with `just ship`.
+#   U8VIEWS_NEW_HOST=<ip> just ship
+# Needs a provisioned server (`just ansible::bootstrap` / `provision`: docker, the deploy user, just).
+# Never touched on the server: .env, backups. Does not start or restart anything: that is `just ship-restart`.
+- name: "u8views ship"
+  hosts: "prod"
+  vars:
+    app_dir: "/var/www/u8views"
+    stage_dir: "{{ playbook_dir }}/../../dist/ship"
+    # Directories the server mirrors exactly (a file removed from the repo is removed there too)
+    mirrored_dirs: ["bin", "migrations", "scripts"]
+
+  tasks:
+    - name: "Stage directory exists (just ship-build)"
+      ansible.builtin.stat:
+        path: "{{ stage_dir }}/bin/mainserver"
+      delegate_to: "localhost"
+      become: false
+      register: "stage"
+
+    - name: "Stop when there is nothing to deploy"
+      ansible.builtin.assert:
+        that: "stage.stat.exists"
+        fail_msg: "{{ stage_dir }} is empty: run `just ship-build` (or `just ship`, which builds first)"
+
+    # before anything is copied: is this the server the build is for (see the script)
+    - name: "The target of the build"
+      ansible.builtin.command: "cat {{ stage_dir }}/.shipped"
+      delegate_to: "localhost"
+      become: false
+      changed_when: false
+      check_mode: false
+      register: "built"
+
+    - name: "The build is for this server (production or staging)"
+      ansible.builtin.script:
+        cmd: "{{ playbook_dir }}/../just/ship-target.sh {{ app_dir }} {{ built.stdout | regex_search('target=(\\S+)', '\\1') | first }}"
+      changed_when: false
+      check_mode: false
+
+    # rsync is installed by provision.yml; apt (and its lock, which unattended-upgrades may hold) is touched only if it is missing
+    - name: "rsync on the server (Ansible synchronize needs it on both sides)"
+      ansible.builtin.stat:
+        path: "/usr/bin/rsync"
+      register: "rsync_binary"
+
+    - name: "Install rsync when it is missing"
+      ansible.builtin.apt:
+        name: "rsync"
+        state: "present"
+        cache_valid_time: 3600
+      become: true
+      when: "not rsync_binary.stat.exists"
+
+    - name: "{{ app_dir }}"
+      ansible.builtin.file:
+        path: "{{ app_dir }}"
+        state: "directory"
+        mode: "0750"
+
+    - name: "Top-level files (compose files, Caddyfile, justfile, the .shipped marker, ...)"
+      ansible.posix.synchronize:
+        src: "{{ stage_dir }}/"
+        dest: "{{ app_dir }}/"
+        archive: true
+        owner: false
+        group: false
+        checksum: true
+        compress: true
+        rsync_opts:
+          - "--exclude=/bin"
+          - "--exclude=/migrations"
+          - "--exclude=/scripts"
+
+    - name: "Mirrored directories (bin, migrations, scripts) exactly"
+      ansible.posix.synchronize:
+        src: "{{ stage_dir }}/{{ item }}/"
+        dest: "{{ app_dir }}/{{ item }}/"
+        archive: true
+        owner: false
+        group: false
+        checksum: true
+        compress: true
+        delete: true
+      loop: "{{ mirrored_dirs }}"
+
+    - name: "What is on the server"
+      ansible.builtin.command: "cat {{ app_dir }}/.shipped"
+      changed_when: false
+      check_mode: false
+      register: "marker"
+
+    - name: "Next"
+      ansible.builtin.debug:
+        msg:
+          - "Deployed: {{ marker.stdout }}"
+          - "First time: put .env into {{ app_dir }} (just env-init-prod after just generate-production-environment-file), then `just ship-restart`."

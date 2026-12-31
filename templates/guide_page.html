@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block meta %}{{ ui::page_meta(text::GUIDE_PAGE_TITLE, text::GUIDE_PAGE_DESCRIPTION) }}{% endblock %}
+{% block robots %}{% endblock %}
+{% block canonical %}<link rel="canonical" href="{{ crate::env::site_url() }}/guide">
+<meta property="og:url" content="{{ crate::env::site_url() }}/guide">{% endblock %}
+{% block body_attrs %}{% if let Some(me) = session %} data-session-profile-username="{{ me.username }}"{% endif %}{% endblock %}
+{% block content %}
+    <div class="c-page">
+      <section class="c-stack c-stack--lg">
+        <div class="c-page-header">
+          <div>
+            <h1 class="c-page-header__title">{{ text::GUIDE_PAGE_HEADING }}</h1>
+            <p class="c-page-header__text">{{ text::GUIDE_PAGE_TEXT }}</p>
+          </div>
+        </div>
+      </section>
+      {% include "guide.html" %}
+    </div>
+{% endblock %}
+{% block scripts %}<script src="{{ crate::web::pages::asset_url("guide.js") }}" defer></script>{% endblock %}

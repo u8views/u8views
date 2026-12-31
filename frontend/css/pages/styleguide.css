@@ -1,0 +1,279 @@
+/* The /styleguide page: only the layout of the specimens (swatches, scales); the components are shown as they are. */
+.sg-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sg-nav a {
+  color: var(--color-accent);
+}
+
+.sg-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: var(--space-4);
+}
+
+.sg-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--font-size-sm);
+}
+
+.sg-name {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  word-break: break-all;
+}
+
+.sg-note {
+  margin: 0 0 var(--space-4);
+  color: var(--color-text-muted);
+  line-height: var(--line-height-relaxed);
+}
+
+.sg-note code,
+.sg-name code {
+  font-family: var(--font-mono);
+}
+
+.sg-swatch {
+  height: 48px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.sg-sample {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.sg-sample:last-child {
+  border-bottom: 0;
+}
+
+.sg-bar {
+  height: var(--space-4);
+  background: var(--color-accent);
+  border-radius: var(--radius-sm);
+}
+
+.sg-box {
+  width: 64px;
+  height: 64px;
+  background: var(--color-bg-inset);
+  border: 1px solid var(--color-border);
+}
+
+.sg-elevated {
+  width: 96px;
+  height: 64px;
+  background: var(--color-bg-surface);
+  border-radius: var(--radius-md);
+}
+
+.sg-type {
+  margin: 0;
+}
+
+.sg-swatch--bg-page {
+  background: var(--color-bg-page);
+}
+
+.sg-swatch--bg-surface {
+  background: var(--color-bg-surface);
+}
+
+.sg-swatch--bg-inset {
+  background: var(--color-bg-inset);
+}
+
+.sg-swatch--bg-hover {
+  background: var(--color-bg-hover);
+}
+
+.sg-swatch--text {
+  background: var(--color-text);
+}
+
+.sg-swatch--text-muted {
+  background: var(--color-text-muted);
+}
+
+.sg-swatch--text-subtle {
+  background: var(--color-text-subtle);
+}
+
+.sg-swatch--border {
+  background: var(--color-border);
+}
+
+.sg-swatch--accent {
+  background: var(--color-accent);
+}
+
+.sg-swatch--accent-soft {
+  background: var(--color-accent-soft);
+}
+
+.sg-swatch--action {
+  background: var(--color-action);
+}
+
+.sg-swatch--danger {
+  background: var(--color-danger);
+}
+
+.sg-swatch--danger-bg {
+  background: var(--color-danger-bg);
+}
+
+.sg-swatch--danger-bd {
+  background: var(--color-danger-bd);
+}
+
+.sg-swatch--danger-solid {
+  background: var(--color-danger-solid);
+}
+
+.sg-swatch--success {
+  background: var(--color-success);
+}
+
+.sg-swatch--success-bg {
+  background: var(--color-success-bg);
+}
+
+.sg-swatch--success-bd {
+  background: var(--color-success-bd);
+}
+
+.sg-swatch--warning {
+  background: var(--color-warning);
+}
+
+.sg-swatch--warning-bg {
+  background: var(--color-warning-bg);
+}
+
+.sg-swatch--warning-bd {
+  background: var(--color-warning-bd);
+}
+
+.sg-swatch--info {
+  background: var(--color-info);
+}
+
+.sg-swatch--info-bg {
+  background: var(--color-info-bg);
+}
+
+.sg-swatch--info-bd {
+  background: var(--color-info-bd);
+}
+
+.sg-space--1 {
+  width: var(--space-1);
+}
+
+.sg-space--2 {
+  width: var(--space-2);
+}
+
+.sg-space--3 {
+  width: var(--space-3);
+}
+
+.sg-space--4 {
+  width: var(--space-4);
+}
+
+.sg-space--5 {
+  width: var(--space-5);
+}
+
+.sg-space--6 {
+  width: var(--space-6);
+}
+
+.sg-space--7 {
+  width: var(--space-7);
+}
+
+.sg-space--8 {
+  width: var(--space-8);
+}
+
+.sg-space--9 {
+  width: var(--space-9);
+}
+
+.sg-radius--sm {
+  border-radius: var(--radius-sm);
+}
+
+.sg-radius--md {
+  border-radius: var(--radius-md);
+}
+
+.sg-radius--lg {
+  border-radius: var(--radius-lg);
+}
+
+.sg-radius--pill {
+  border-radius: var(--radius-pill);
+}
+
+.sg-shadow--1 {
+  box-shadow: var(--shadow-1);
+}
+
+.sg-shadow--2 {
+  box-shadow: var(--shadow-2);
+}
+
+.sg-type--xs {
+  font-size: var(--font-size-xs);
+}
+
+.sg-type--sm {
+  font-size: var(--font-size-sm);
+}
+
+.sg-type--md {
+  font-size: var(--font-size-md);
+}
+
+.sg-type--lg {
+  font-size: var(--font-size-lg);
+}
+
+.sg-type--xl {
+  font-size: var(--font-size-xl);
+}
+
+.sg-type--2xl {
+  font-size: var(--font-size-2xl);
+}
+
+.sg-type--3xl {
+  font-size: var(--font-size-3xl);
+}
+
+.sg-type--4xl {
+  font-size: var(--font-size-4xl);
+}
+
+.sg-type--5xl {
+  font-size: var(--font-size-5xl);
+}

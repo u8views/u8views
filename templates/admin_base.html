@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% import "components/ui.html" as ui %}
+{#- The layout of the admin (design system, docs/design-system.md §5): the appbar instead of the public header, the wide container
+    and no public footer. A page extends this and fills `content`. -#}
+{% block header %}
+<header class="c-appbar">
+  <div class="c-appbar__inner c-container c-container--admin">
+    <a href="/admin" class="c-appbar__brand">
+      <img src="{{ crate::web::pages::asset_url("img/brand/logo-wordmark.svg") }}" width="118" height="37" alt="{{ text::LOGO_ALT }}">
+      <span class="c-badge c-badge--info">{{ text::ADMIN_BAR_LABEL }}</span>
+    </a>
+    <nav class="c-appbar__nav" aria-label="{{ text::ADMIN_BAR_LABEL }}">
+      <a href="/" class="c-appbar__link">{{ text::ADMIN_BAR_PUBLIC_SITE }}</a>
+    </nav>
+    <div class="c-appbar__tools">
+      <button type="button" id="theme-toggle" class="c-button c-button--secondary c-button--sm" hidden data-title="{{ text::THEME_TITLE }}" data-label-system="{{ text::THEME_SYSTEM }}" data-label-light="{{ text::THEME_LIGHT }}" data-label-dark="{{ text::THEME_DARK }}"></button>
+      {% if let Some(me) = session %}
+      {{ ui::user_menu(me.username, me.provider_user_id, me.csrf) }}
+      {% endif %}
+    </div>
+  </div>
+</header>
+{% endblock %}
+{% block main %}
+<main class="main">
+  <div class="c-container c-container--admin">
+{% block content %}{% endblock %}
+  </div>
+</main>
+{% endblock %}
+{% block footer %}{% endblock %}

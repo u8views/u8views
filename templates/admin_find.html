@@ -1,0 +1,8 @@
+{#- The search for one profile; the page has a field `needle`. -#}
+<form method="get" action="/admin" class="c-field-row c-measure">
+  <div class="c-field">
+    <label class="c-field__label" for="q">{{ text::ADMIN_PROFILE_FIND_LABEL }}</label>
+    <input id="q" name="q" type="text" required class="c-input" autocomplete="off" value="{{ needle }}">
+  </div>
+  <button type="submit" class="c-button c-button--secondary">{{ text::ADMIN_PROFILE_FIND_BUTTON }}</button>
+</form>

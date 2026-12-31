@@ -1,0 +1,60 @@
+/* Counter: the "Views per day | 17" pill of the badge: .c-counters holds several, .c-counter one (label and value). --lg: the big sample. */
+.c-counters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-normal);
+}
+
+.c-counter {
+  display: inline-flex;
+  color: var(--color-counter-label-text);
+}
+
+.c-counter__label,
+.c-counter__value {
+  display: block;
+  padding: 2px var(--space-2) 3px;
+  white-space: nowrap;
+  border: 1px solid var(--color-counter-border);
+}
+
+.c-counter__label {
+  background: var(--color-counter-label-bg);
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+}
+
+.c-counter__value {
+  background: var(--color-counter-value-bg);
+  border-left-width: 0;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.c-counters--lg {
+  font-size: var(--font-size-md);
+}
+
+.c-counters--lg .c-counter__label,
+.c-counters--lg .c-counter__value {
+  padding: var(--space-1) var(--space-3) 6px var(--space-4);
+}
+
+.c-counters--lg .c-counter__label {
+  border-radius: var(--radius-md) 0 0 var(--radius-md);
+}
+
+.c-counters--lg .c-counter__value {
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+}
+
+@media (min-width: 768px) {
+  .c-counters--lg {
+    font-size: var(--font-size-2xl);
+  }
+
+  .c-counters--lg .c-counter__label,
+  .c-counters--lg .c-counter__value {
+    padding: var(--space-1) var(--space-3) 6px var(--space-4);
+  }
+}

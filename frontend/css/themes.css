@@ -1,0 +1,148 @@
+/* Color themes (design system): the palette of the semantic color roles, per theme. The roles are used by tokens.css and the components
+   (docs/design-system.md); no other file holds a color value. Three modes: system (no data-theme): light, dark by prefers-color-scheme;
+   light: data-theme="light"; dark: data-theme="dark". The dark values are written twice (media query and attribute): keep the blocks
+   identical (scripts/fe-sync.sh checks it). A role that is not in the dark block keeps its light value. */
+:root {
+  color-scheme: light;
+  --icon-filter: none;
+  /* Page, surface and text */
+  --color-bg-page: #f2f2f8;
+  --color-bg-surface: #ffffff;
+  --color-bg-inset: #f6f8fa;
+  --color-bg-hover: #f3f5f8;
+  --color-text: #020111;
+  --color-text-muted: #575d65;
+  --color-text-subtle: #7c7b88;
+  --color-text-on-action: #ffffff;
+  --color-border: #dddce4;
+  --color-scrollbar: #b8b6e2;
+  /* Accent, action and focus */
+  --color-accent: #0057ff;
+  --color-accent-soft: #6d96ff;
+  --color-action: #13161b;
+  --color-action-hover: #242b33;
+  --color-action-active: #0b0d10;
+  --color-focus: #0057ff;
+  /* On a dark surface (the footer, the hero): the same in both themes, like the original design */
+  --color-inverse-bg: #020111;
+  --color-inverse-text: #ffffff;
+  --color-inverse-text-muted: #c6cad2;
+  --color-inverse-text-subtle: #cfd2d7;
+  --color-inverse-border: #636077;
+  --color-inverse-divider: #262a30;
+  /* The views counter (a black label and a blue value, as on the badge image) */
+  --color-counter-label-bg: #000000;
+  --color-counter-label-text: #ffffff;
+  --color-counter-value-bg: #6d96ff;
+  --color-counter-border: #e4eaf1;
+  /* Chart */
+  --color-chart-fill: #a0acff;
+  /* Status colors: text/icon, background and border of a message, a badge or a field in that state; -solid is a filled button with white text, the same in both themes */
+  --color-danger: #b3261e;
+  --color-danger-bg: #fdeceb;
+  --color-danger-bd: #f4b8b4;
+  --color-danger-solid: #b3261e;
+  --color-success: #1a7f37;
+  --color-success-bg: #dafbe1;
+  --color-success-bd: #a0e5b2;
+  --color-warning: #7d4e00;
+  --color-warning-bg: #fff8c5;
+  --color-warning-bd: #eac54f;
+  --color-info: #0550ae;
+  --color-info-bg: #dff4ff;
+  --color-info-bd: #b6e3ff;
+  /* The imitation of the GitHub screens in the guide: GitHub's own light look, not redefined in the dark theme */
+  --color-gh-bg: #ffffff;
+  --color-gh-bg-subtle: #f6f8fa;
+  --color-gh-border: #d0d7de;
+  --color-gh-text: #24292f;
+  --color-gh-text-muted: #57606a;
+  --color-gh-link: #0969da;
+  --color-gh-info-bg: #dff4ff;
+  --color-gh-info-border: #c7d8e2;
+  --color-gh-success-bg: #dafbe1;
+  --color-gh-success-border: #a0e5b2;
+  --color-gh-button: #2da44e;
+  --color-gh-button-border: #2a9047;
+  --color-gh-tab: #fd8c73;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --icon-filter: invert(1);
+    /* Page, surface and text */
+    --color-bg-page: #0d0d14;
+    --color-bg-surface: #17171f;
+    --color-bg-inset: #1b1b25;
+    --color-bg-hover: #22222e;
+    --color-text: #ececf3;
+    --color-text-muted: #a3a8b3;
+    --color-text-subtle: #9a9fae;
+    --color-border: #2b2b38;
+    /* Accent, action and focus */
+    --color-accent: #8da0ff;
+    --color-action: #1c2030;
+    --color-action-hover: #272e40;
+    --color-action-active: #12151f;
+    --color-focus: #8da0ff;
+    /* On a dark surface (the footer, the hero): the same in both themes, like the original design */
+    --color-inverse-bg: #07070b;
+    /* The views counter (a black label and a blue value, as on the badge image) */
+    --color-counter-border: #2b2b38;
+    /* Chart */
+    --color-chart-fill: #6d7cff;
+    /* Status colors: text/icon, background and border of a message, a badge or a field in that state; -solid is a filled button with white text, the same in both themes */
+    --color-danger: #ff9189;
+    --color-danger-bg: #3a1b1f;
+    --color-danger-bd: #6b2a30;
+    --color-success: #56d364;
+    --color-success-bg: #12261a;
+    --color-success-bd: #1f4a2c;
+    --color-warning: #e3b341;
+    --color-warning-bg: #2e2410;
+    --color-warning-bd: #5a4513;
+    --color-info: #a9b6ff;
+    --color-info-bg: #1a2140;
+    --color-info-bd: #2f3a75;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --icon-filter: invert(1);
+  /* Page, surface and text */
+  --color-bg-page: #0d0d14;
+  --color-bg-surface: #17171f;
+  --color-bg-inset: #1b1b25;
+  --color-bg-hover: #22222e;
+  --color-text: #ececf3;
+  --color-text-muted: #a3a8b3;
+  --color-text-subtle: #9a9fae;
+  --color-border: #2b2b38;
+  /* Accent, action and focus */
+  --color-accent: #8da0ff;
+  --color-action: #1c2030;
+  --color-action-hover: #272e40;
+  --color-action-active: #12151f;
+  --color-focus: #8da0ff;
+  /* On a dark surface (the footer, the hero): the same in both themes, like the original design */
+  --color-inverse-bg: #07070b;
+  /* The views counter (a black label and a blue value, as on the badge image) */
+  --color-counter-border: #2b2b38;
+  /* Chart */
+  --color-chart-fill: #6d7cff;
+  /* Status colors: text/icon, background and border of a message, a badge or a field in that state; -solid is a filled button with white text, the same in both themes */
+  --color-danger: #ff9189;
+  --color-danger-bg: #3a1b1f;
+  --color-danger-bd: #6b2a30;
+  --color-success: #56d364;
+  --color-success-bg: #12261a;
+  --color-success-bd: #1f4a2c;
+  --color-warning: #e3b341;
+  --color-warning-bg: #2e2410;
+  --color-warning-bd: #5a4513;
+  --color-info: #a9b6ff;
+  --color-info-bg: #1a2140;
+  --color-info-bd: #2f3a75;
+}

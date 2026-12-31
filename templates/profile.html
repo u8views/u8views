@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block meta %}{{ ui::page_meta(profile.username ~ text::PROFILE_TITLE_SUFFIX, description) }}{% endblock %}
+{% block robots %}{% if !indexable %}<meta name="robots" content="noindex">{% endif %}{% endblock %}
+{% block canonical %}{% if indexable %}<link rel="canonical" href="{{ crate::env::site_url() }}/github/{{ profile.username }}">
+<meta property="og:url" content="{{ crate::env::site_url() }}/github/{{ profile.username }}">{% endif %}{% endblock %}
+{% block body_attrs %}{% if let Some(me) = session %} data-session-profile-username="{{ me.username }}"{% endif %}{% endblock %}
+{% block content %}
+    <div class="c-page">
+      <section class="c-stack c-stack--lg">
+        <div class="c-profile">
+          <img class="c-avatar c-avatar--lg" src="{{ crate::web::pages::avatar_url(&profile.provider_user_id, 192) }}" width="128" height="128" alt="{{ profile.username }} {{ text::PROFILE_PHOTO_ALT }}">
+          <div class="c-profile__info">
+            <h1 class="c-profile__name">{{ profile.username }}{{ text::PROFILE_HEADING_SUFFIX }}</h1>
+            <a href="/github/{{ profile.username }}" class="c-iconlink"><img class="c-iconlink__icon" src="{{ crate::web::pages::asset_url("img/brand/logo-mark.svg") }}" width="16" height="16" alt=""><span class="c-iconlink__text">{{ crate::env::site_host() }}/github/{{ profile.username }}</span></a>
+            <a href="https://github.com/{{ profile.username }}" class="c-iconlink"><img class="c-iconlink__icon" src="{{ crate::web::pages::asset_url("img/icons/github.svg") }}" width="16" height="16" alt=""><span class="c-iconlink__text">github.com/{{ profile.username }}</span></a>
+          </div>
+          <div class="c-counters">
+            {{ ui::counter(text::BADGE_VIEWS_PER_DAY, counts.day) }}
+            {{ ui::counter(text::BADGE_VIEWS_PER_WEEK, counts.week) }}
+            {{ ui::counter(text::BADGE_VIEWS_PER_MONTH, counts.month) }}
+            {{ ui::counter(text::BADGE_TOTAL_VIEWS, counts.total) }}
+          </div>
+        </div>
+
+        {% if show_charts %}
+        <div class="c-card c-card--roomy c-stack">
+          <h2 class="c-card__title">{{ text::PROFILE_VIEWS_HEADING }}</h2>
+          <div class="c-chart-box">{{ views_chart|safe }}</div>
+        </div>
+        {% endif %}
+      </section>
+
+      {% if session.is_none() %}
+      <section class="c-callout">
+        <div>
+          <h2 class="c-callout__title">{{ text::PROFILE_ACTION_TITLE }}</h2>
+          <p class="c-callout__text">{{ text::PROFILE_ACTION_SUBTITLE }}</p>
+        </div>
+        <a href="/login/github?referrer={{ profile.id }}" class="c-button c-button--secondary c-button--lg">
+          <img class="c-button__icon" src="{{ crate::web::pages::asset_url("img/icons/github.svg") }}" width="24" height="24" alt="">
+          {{ text::NAV_SIGN_IN }}
+        </a>
+      </section>
+      {% endif %}
+
+      {% if show_charts %}
+      {% if is_owner %}
+      <details class="c-guide__more">
+        <summary class="c-guide__more-toggle">{{ text::PROFILE_BADGE_TITLE }}</summary>
+        <div class="c-guide__more-body">
+          <p class="c-page-header__text">{{ text::PROFILE_BADGE_SUBTITLE }}</p>
+          <div class="c-columns">
+            <div class="c-copy">
+              <h3 class="c-copy__title">{{ text::BADGE_CODE_MARKDOWN }}</h3>
+              <div class="c-copy__box">
+                <p class="c-copy__text js-code-for-copy">{{ embed_markdown }}</p>
+                <button type="button" class="c-copy__button js-copy-code-button" aria-label="{{ text::PROFILE_COPY_ALT }}">
+                  <img src="{{ crate::web::pages::asset_url("img/icons/copy.svg") }}" width="24" height="24" alt="" class="c-copy__icon js-copy-code-check">
+                  <img src="{{ crate::web::pages::asset_url("img/icons/check.svg") }}" width="24" height="24" alt="" class="c-copy__icon c-copy__done js-copy-code-done">
+                </button>
+              </div>
+            </div>
+            <div class="c-copy">
+              <h3 class="c-copy__title">{{ text::BADGE_CODE_HTML }}</h3>
+              <div class="c-copy__box">
+                <p class="c-copy__text js-code-for-copy">{{ embed_html }}</p>
+                <button type="button" class="c-copy__button js-copy-code-button" aria-label="{{ text::PROFILE_COPY_ALT }}">
+                  <img src="{{ crate::web::pages::asset_url("img/icons/copy.svg") }}" width="24" height="24" alt="" class="c-copy__icon js-copy-code-check">
+                  <img src="{{ crate::web::pages::asset_url("img/icons/check.svg") }}" width="24" height="24" alt="" class="c-copy__icon c-copy__done js-copy-code-done">
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </details>
+      {% endif %}
+
+      {% if show_referrals %}
+      <section>
+        <div class="c-card c-card--roomy c-stack">
+          <h2 class="c-card__title">{{ text::PROFILE_REFERRAL_HEADING }}</h2>
+          <div class="c-chart-box">{{ referral_chart|safe }}</div>
+        </div>
+      </section>
+      {% endif %}
+      {% endif %}
+
+      {% if session.is_some() %}
+      {% include "guide.html" %}
+      {% endif %}
+
+      {% if is_owner %}
+      <details class="c-danger">
+        <summary class="c-danger__toggle">{{ text::DELETE_ZONE_SUMMARY }}</summary>
+        <div class="c-danger__body">
+          <p class="c-danger__text">{{ text::DELETE_ZONE_TEXT }}</p>
+          <p><a href="/delete" class="c-button c-button--danger c-button--sm">{{ text::DELETE_BUTTON }}</a></p>
+        </div>
+      </details>
+      {% endif %}
+    </div>
+{% endblock %}
+{% block scripts %}<script src="{{ crate::web::pages::asset_url("guide.js") }}" defer></script>{% endblock %}

@@ -1,0 +1,144 @@
+/* User list: the registration history of the home page. A white card with a header row (hidden on a phone) and one row per user:
+   who (avatar, name, two links), the counters, the time. From 992 px the header and the rows share a grid, so the columns line up.
+   The list scrolls inside the card: .c-userlist__rows; the header keeps the same room for the scrollbar. */
+.c-userlist {
+  padding: var(--space-4);
+  background: var(--color-bg-surface);
+  border-radius: var(--radius-lg);
+}
+
+.c-userlist__head {
+  display: none;
+  color: var(--color-text-subtle);
+}
+
+.c-userlist__rows {
+  max-height: 780px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.c-userlist__row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.c-userlist__user {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.c-userlist__info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.c-userlist__name {
+  overflow: hidden;
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-tight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-text);
+}
+
+.c-userlist__time {
+  white-space: nowrap;
+  color: var(--color-text-subtle);
+}
+
+/* the scrollbar of the list, as in the original design; its width is also the gutter of the header */
+.c-userlist__head::-webkit-scrollbar,
+.c-userlist__rows::-webkit-scrollbar {
+  width: 10px;
+}
+
+.c-userlist__rows::-webkit-scrollbar-track {
+  background-color: var(--color-bg-page);
+}
+
+.c-userlist__rows::-webkit-scrollbar-thumb {
+  background-color: var(--color-scrollbar);
+  border-radius: 10px;
+}
+
+/* the counters stay in one line; below 992 px a row wraps: the user, the counters, the time */
+.c-userlist .c-counters {
+  flex-wrap: nowrap;
+}
+
+@media (min-width: 768px) {
+  .c-userlist {
+    padding: var(--space-7);
+  }
+
+  .c-userlist__row {
+    flex-flow: row wrap;
+    align-items: center;
+    gap: var(--space-4) var(--space-5);
+    padding: var(--space-5) 0;
+  }
+
+  .c-userlist__user {
+    flex: 1;
+    min-width: 280px;
+  }
+
+  .c-userlist__time {
+    margin-left: auto;
+  }
+}
+
+@media (min-width: 992px) {
+  .c-userlist__head,
+  .c-userlist__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 372px 184px;
+    align-items: center;
+    column-gap: var(--space-5);
+  }
+
+  /* the rows are narrower by the scrollbar: the header reserves the same gutter, or its columns stand to the right of theirs */
+  .c-userlist__head,
+  .c-userlist__rows {
+    padding-right: var(--space-3);
+    scrollbar-gutter: stable;
+  }
+
+  .c-userlist__head {
+    margin-bottom: var(--space-3);
+    overflow: hidden;
+  }
+
+  /* the column decides; a long name or link is cut off with an ellipsis */
+  .c-userlist__user {
+    min-width: 0;
+  }
+
+  /* counters with long numbers take a second line instead of running into the time */
+  .c-userlist .c-counters {
+    flex-wrap: wrap;
+  }
+
+  .c-userlist__time {
+    text-align: right;
+  }
+}
+
+/* room for three counters of four digits in one line */
+@media (min-width: 1280px) {
+  .c-userlist__head,
+  .c-userlist__row {
+    grid-template-columns: minmax(0, 1fr) 432px 184px;
+  }
+}

@@ -1,0 +1,113 @@
+{% import "components/ui.html" as ui %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-icon-180x180.png">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#17171f" media="(prefers-color-scheme: dark)">
+{% block meta %}{{ ui::page_meta(text::SITE_NAME, text::INDEX_DESCRIPTION) }}{% endblock %}
+{#- A page is out of the search index unless it says otherwise (admin, delete, styleguide, errors): the public pages override `robots` with nothing. -#}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block canonical %}{% endblock %}
+{% block structured_data %}{% endblock %}
+<meta property="og:site_name" content="{{ text::SITE_NAME }}">
+<meta property="og:type" content="website">
+<meta property="og:image" content="{{ crate::env::site_url() }}{{ crate::web::pages::asset_url("img/og-image.png") }}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{ text::OG_IMAGE_ALT }}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="{{ crate::web::pages::asset_url("style.css") }}">
+<script src="{{ crate::web::pages::asset_url("theme-init.js") }}"></script>
+</head>
+<body{% block body_attrs %}{% endblock %}>
+{% block header %}
+<header class="c-appbar">
+  <div class="c-appbar__inner c-container">
+    <a href="/" class="c-appbar__brand">
+      <img src="{{ crate::web::pages::asset_url("img/brand/logo-wordmark.svg") }}" width="118" height="37" alt="{{ text::LOGO_ALT }}">
+    </a>
+    <div class="c-appbar__tools">
+      <button type="button" id="theme-toggle" class="c-button c-button--secondary c-button--quiet" hidden data-title="{{ text::THEME_TITLE }}" data-label-system="{{ text::THEME_SYSTEM }}" data-label-light="{{ text::THEME_LIGHT }}" data-label-dark="{{ text::THEME_DARK }}"></button>
+      {% if let Some(me) = session %}
+      {{ ui::user_menu(me.username, me.provider_user_id, me.csrf) }}
+      {% else %}
+      <a href="/login/github{% if referrer > 0 %}?referrer={{ referrer }}{% endif %}" class="c-button c-button--secondary c-button--lg c-button--compact">
+        <img class="c-button__icon" src="{{ crate::web::pages::asset_url("img/icons/github.svg") }}" width="24" height="24" alt="">
+        <span class="c-button__label">{{ text::NAV_SIGN_IN }}</span>
+      </a>
+      {% endif %}
+    </div>
+  </div>
+</header>
+{% endblock %}
+{% block main %}
+<main class="main">
+  <div class="c-container">
+{% block content %}{% endblock %}
+  </div>
+</main>
+{% endblock %}
+{% block footer %}
+<footer class="c-footer">
+  <div class="c-footer__inner c-container">
+    <div class="c-footer__grid">
+      <div class="c-footer__brand">
+        <a href="/" class="c-footer__logo"><img src="{{ crate::web::pages::asset_url("img/brand/logo-wordmark.svg") }}" alt="{{ text::LOGO_ALT }}"></a>
+        <p class="c-footer__text">{{ text::FOOTER_SUBTITLE }}</p>
+        <img class="c-footer__map" src="{{ crate::web::pages::asset_url("img/ukraine/map.png") }}" alt="{{ text::MAP_ALT }}">
+      </div>
+      <nav class="c-footer__nav">
+        <a href="/guide" class="c-footer__link">{{ text::FOOTER_GUIDE_LINK }}</a>
+        <a href="/badges" class="c-footer__link">{{ text::FOOTER_BADGES_LINK }}</a>
+        <a href="/api" class="c-footer__link">{{ text::FOOTER_API_LINK }}</a>
+        <a href="/faq" class="c-footer__link">{{ text::FOOTER_FAQ_LINK }}</a>
+        <a href="/privacy" class="c-footer__link">{{ text::FOOTER_PRIVACY_LINK }}</a>
+        <a href="/stats" class="c-footer__link">{{ text::FOOTER_STATS_LINK }}</a>
+        <a href="{{ text::PROJECT_REPO_URL }}" class="c-footer__link">
+          {{ text::FOOTER_PROJECT_LINK }}
+          <img src="{{ crate::web::pages::asset_url("img/icons/arrow-external.svg") }}" alt="">
+        </a>
+      </nav>
+      <div class="c-footer__support">
+        <a href="https://savelife.in.ua/en/" class="c-footer__card">
+          <figure class="c-footer__figure">
+            <img width="60" height="24" src="{{ crate::web::pages::asset_url("img/partners/come-back-alive.png") }}" alt="{{ text::FOOTER_SUPPORT_SAVE_LIFE }}">
+            <figcaption>{{ text::FOOTER_SUPPORT }}</figcaption>
+            <img src="{{ crate::web::pages::asset_url("img/icons/arrow-external.svg") }}" alt="">
+          </figure>
+        </a>
+        <a href="https://bank.gov.ua/en/about/support-the-armed-forces/" class="c-footer__card">
+          <figure class="c-footer__figure">
+            <img width="60" height="24" src="{{ crate::web::pages::asset_url("img/partners/nbu.png") }}" alt="{{ text::FOOTER_SUPPORT_NBU }}">
+            <figcaption>{{ text::FOOTER_SUPPORT }}</figcaption>
+            <img src="{{ crate::web::pages::asset_url("img/icons/arrow-external.svg") }}" alt="">
+          </figure>
+        </a>
+        <a href="https://war.ukraine.ua/" class="c-footer__card">
+          <figure class="c-footer__figure">
+            <figcaption>{{ text::FOOTER_SUPPORT_WAR }}</figcaption>
+            <img src="{{ crate::web::pages::asset_url("img/icons/arrow-external.svg") }}" alt="">
+          </figure>
+        </a>
+      </div>
+    </div>
+    <div class="c-footer__legal">
+      <span>{{ text::FOOTER_COPYRIGHT }}</span>
+      <img src="{{ crate::web::pages::asset_url("img/ukraine/flag.svg") }}" alt="{{ text::FLAG_ALT }}">
+    </div>
+  </div>
+</footer>
+{% endblock %}
+<script src="{{ crate::web::pages::asset_url("theme.js") }}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

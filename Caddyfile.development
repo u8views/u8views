@@ -1,0 +1,12 @@
+{
+    admin unix//run/caddy-admin.sock
+    auto_https off
+}
+
+:80 {
+    reverse_proxy app:8080 {
+        health_uri      /healthz
+        health_interval 10s
+        health_timeout  5s
+    }
+}

@@ -1,0 +1,56 @@
+{% extends "admin_base.html" %}
+{% import "components/ui.html" as ui %}
+{% block meta %}{{ ui::page_meta(text::ADMIN_PROFILE_TITLE ~ " " ~ username, text::INDEX_DESCRIPTION) }}{% endblock %}
+{% block content %}
+    <div class="c-measure">
+    <div class="c-page-header">
+      <h1 class="c-page-header__title">{{ username }}</h1>
+      <div class="c-page-header__actions">
+        <a href="/admin" class="c-button c-button--secondary c-button--sm">{{ text::ADMIN_PROFILE_FIND_ANOTHER }}</a>
+      </div>
+    </div>
+    <div class="c-stack c-stack--lg">
+      {% if let Some((since, until)) = hidden %}
+      <div class="c-alert c-alert--warning" role="status">
+        <p class="c-alert__title">{{ text::ADMIN_PROFILE_HIDDEN_TITLE }}</p>
+        <p class="c-alert__text">{{ text::ADMIN_PROFILE_HIDDEN_SINCE }} {{ since }}. {{ text::ADMIN_PROFILE_ERASED_AFTER }} {{ until }}. {{ text::ADMIN_PROFILE_RESTORE }}</p>
+      </div>
+      {% endif %}
+      <div class="c-card c-card--flush c-table-wrap">
+        <table class="c-table">
+          <tbody>
+            <tr><th scope="row">{{ text::ADMIN_PROFILE_LINKS }}</th><td><div class="c-cluster">
+              <a href="https://github.com/{{ username }}" class="c-link">{{ text::ADMIN_GITHUB_LINK }}</a>
+              {% if hidden.is_none() %}<a href="/github/{{ username }}" class="c-link">{{ text::ADMIN_PROFILE_LINK }}</a>{% endif %}
+            </div></td></tr>
+            <tr><th scope="row">{{ text::ADMIN_PROFILE_GITHUB_ID }}</th><td>{{ provider_user_id }} <a href="https://api.github.com/user/{{ provider_user_id }}" class="c-link c-link--muted">{{ text::ADMIN_PROFILE_BY_ID }}</a></td></tr>
+            {% if !former_usernames.is_empty() %}<tr><th scope="row">{{ text::ADMIN_PROFILE_FORMER }}</th><td>{{ former_usernames }}</td></tr>{% endif %}
+            <tr><th scope="row">{{ text::ADMIN_COL_REGISTERED }}</th><td>{{ registered }}</td></tr>
+            <tr><th scope="row">{{ text::ADMIN_PROFILE_LAST_LOGIN }}</th><td>{{ last_login }}</td></tr>
+            <tr><th scope="row">{{ text::ADMIN_COL_VIEWS }}</th><td>{{ views }}</td></tr>
+          </tbody>
+        </table>
+      </div>
+      {% if own %}
+      <p class="c-card__text">{{ text::ADMIN_PROFILE_OWN }} <a href="/delete" class="c-link">{{ text::DELETE_BUTTON }}</a></p>
+      {% else if hidden.is_none() %}
+      <details class="c-danger"{% if error.is_some() %} open{% endif %}>
+        <summary class="c-danger__toggle">{{ text::DELETE_ZONE_SUMMARY }}</summary>
+        <div class="c-danger__body">
+          {% if let Some(error) = error %}{{ ui::alert("danger", "alert", "", error) }}{% endif %}
+          <p class="c-danger__text">{{ text::ADMIN_PROFILE_DELETE_TEXT }}</p>
+          <p class="c-danger__text">{{ text::ADMIN_PROFILE_DELETE_CHECK }}</p>
+          <form method="post" action="/admin/profile/{{ id }}/delete" class="c-field-row">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <div class="c-field">
+              <label class="c-field__label" for="username">{{ text::ADMIN_PROFILE_CONFIRM_LABEL }}</label>
+              <input id="username" name="username" type="text" required class="c-input" autocomplete="off" autocapitalize="off" spellcheck="false">
+            </div>
+            <button type="submit" class="c-button c-button--danger">{{ text::DELETE_BUTTON }}</button>
+          </form>
+        </div>
+      </details>
+      {% endif %}
+    </div>
+    </div>
+{% endblock %}

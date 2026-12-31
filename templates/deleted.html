@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block meta %}{{ ui::page_meta(text::DELETED_TITLE, text::INDEX_DESCRIPTION) }}{% endblock %}
+{% block content %}
+    <div class="c-page-header">
+      <h1 class="c-page-header__title">{{ text::DELETED_HEADING }}</h1>
+    </div>
+    <div class="c-card c-stack c-measure">
+      <p class="c-card__text">{{ text::DELETED_TEXT }}</p>
+      <p class="c-card__text">{{ text::DELETED_GITHUB_NOTE }} <a href="{{ text::GITHUB_AUTHORIZED_APPS_URL }}" class="c-link">{{ text::DELETED_GITHUB_LINK }}</a></p>
+      <div class="c-cluster">
+        <a href="/" class="c-button">{{ text::DELETED_HOME }}</a>
+      </div>
+    </div>
+{% endblock %}

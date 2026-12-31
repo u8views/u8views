@@ -1,0 +1,37 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT COUNT(*) AS \"profiles!\",\n               COALESCE(SUM(c.total_views), 0)::BIGINT AS \"views!\",\n               COUNT(*) FILTER (WHERE p.created_at >= $1) AS \"new_this_week!\"\n        FROM profiles AS p\n            LEFT JOIN profile_view_counters AS c ON c.profile_id = p.id\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "profiles!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "views!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "new_this_week!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "a84bcf51e53d16aa39b977c0cfa22b1083e0bbe3d1c0f4d523b4d304f84f2b51"
+}

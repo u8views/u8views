@@ -1,0 +1,33 @@
+# "Shipped" production deploy: binaries built on the laptop and copied to the server (`just ship`), no git and no registry image. This
+# file is layered over docker-compose.yml (the justfile adds it when .shipped exists next to it: the deploy puts that marker there) and
+# replaces only where the code comes from: a plain Alpine container (the same base as the development image) runs the binaries from ./bin
+# and the sqlx migrations from ./migrations, mounted read-only from the server's directory. Everything else (environment, restart policy,
+# healthchecks, logging, postgres, caddy) stays as in docker-compose.yml.
+
+x-shipped: &shipped
+  image: alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
+  # nobody: a non-root user without a home
+  user: "65534:65534"
+  working_dir: /opt/u8views
+  volumes:
+    - ./bin:/usr/local/bin:ro
+    - ./migrations:/opt/u8views/migrations:ro
+
+# Two networks instead of one flat one: `caddy` faces the internet and must not reach `postgres:5432` if it is ever compromised.
+# `edge`: caddy and mainserver (which caddy proxies to); `backend`: postgres and everything that talks to it. Neither is `internal`:
+# mainserver will need the OAuth providers. Only on the servers: local development (docker-compose.yml without this file) keeps one network.
+services:
+  mainserver:
+    <<: *shipped
+    networks: [edge, backend]
+  migrate:
+    <<: *shipped
+    networks: [backend]
+  postgres:
+    networks: [backend]
+  caddy:
+    networks: [edge]
+
+networks:
+  edge: {}
+  backend: {}

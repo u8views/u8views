@@ -1,0 +1,49 @@
+/* Tabs: a row of links, the current one has aria-current="page". Pager: previous / "Page 2 of 9" / next. */
+.c-tabs {
+  display: flex;
+  gap: var(--space-2);
+  overflow-x: auto;
+}
+
+.c-tab {
+  flex: none;
+  padding: var(--space-2) var(--space-4);
+  color: var(--color-text);
+  text-decoration: none;
+  background: var(--color-bg-surface);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  transition: background-color var(--duration-fast);
+}
+
+.c-tab:hover {
+  background: var(--color-bg-hover);
+}
+
+.c-tab[aria-current="page"] {
+  font-weight: var(--font-weight-semibold);
+  border-color: var(--color-text);
+}
+
+.c-tab__count {
+  margin-left: var(--space-1);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-text-muted);
+}
+
+.c-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--color-text-muted);
+}
+
+.c-pager__link {
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+.c-pager__link:hover {
+  text-decoration: underline;
+}

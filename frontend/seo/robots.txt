@@ -1,0 +1,9 @@
+User-agent: *
+Disallow: /admin
+Disallow: /login/github
+Disallow: /oauth/
+Disallow: /logout
+Disallow: /delete
+Disallow: /styleguide
+
+Sitemap: https://u8views.com/sitemap.xml

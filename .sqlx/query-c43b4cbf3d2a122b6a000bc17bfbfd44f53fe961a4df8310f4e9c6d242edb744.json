@@ -1,0 +1,48 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        WITH profile AS (\n            INSERT INTO profiles (provider, provider_user_id, username, created_at, last_login_at)\n            VALUES ($1, $2, $3, $4, $4)\n            ON CONFLICT (provider, provider_user_id) DO UPDATE\n                SET username = EXCLUDED.username,\n                    last_login_at = EXCLUDED.last_login_at,\n                    deletion_requested_at = NULL\n            RETURNING id, (xmax = 0) AS inserted\n        ), history AS (\n            INSERT INTO profile_username_history (profile_id, provider, username_lower, first_seen_at, last_seen_at)\n            SELECT p.id, $1, LOWER($3), $4, $4\n            FROM profile AS p\n            ON CONFLICT (provider, username_lower, profile_id) DO UPDATE\n                SET last_seen_at = EXCLUDED.last_seen_at\n        ), counters AS (\n            INSERT INTO profile_view_counters (profile_id, windows_hour)\n            SELECT p.id, $5::TIMESTAMPTZ\n            FROM profile AS p\n            ON CONFLICT (profile_id) DO NOTHING\n        ), readme_check AS (\n            INSERT INTO profile_readme_checks (profile_id, repo_state, counter_state, next_check_at)\n            SELECT p.id, 'unknown', 'unknown', $4::TIMESTAMPTZ\n            FROM profile AS p\n            ON CONFLICT (profile_id) DO NOTHING\n        ), referral AS (\n            INSERT INTO profile_referrals (referred_profile_id, referrer_profile_id)\n            SELECT p.id, r.id\n            FROM profile AS p\n                INNER JOIN profiles AS r ON r.id = $6::BIGINT\n            WHERE p.inserted = TRUE\n              AND r.id <> p.id\n            ON CONFLICT (referred_profile_id) DO NOTHING\n        )\n        SELECT p.id AS \"id!\"\n        FROM profile AS p\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "profiles",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        {
+          "Custom": {
+            "name": "git_provider",
+            "kind": {
+              "Enum": [
+                "github",
+                "gitlab",
+                "codeberg",
+                "gitea_com",
+                "bitbucket",
+                "sourcehut",
+                "gitee"
+              ]
+            }
+          }
+        },
+        "Text",
+        "Text",
+        "Timestamptz",
+        "Timestamptz",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "c43b4cbf3d2a122b6a000bc17bfbfd44f53fe961a4df8310f4e9c6d242edb744"
+}

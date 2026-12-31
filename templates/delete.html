@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block meta %}{{ ui::page_meta(text::DELETE_TITLE, text::INDEX_DESCRIPTION) }}{% endblock %}
+{% block content %}
+    <div class="c-page-header">
+      <h1 class="c-page-header__title">{{ text::DELETE_HEADING }}</h1>
+    </div>
+    <div class="c-card c-stack c-measure">
+      <p class="c-card__text">{{ text::DELETE_INTRO }}</p>
+      <p class="c-card__text">{{ text::DELETE_UNDO }}</p>
+      <p class="c-card__text">{{ text::DELETE_README_NOTE }}</p>
+      <p class="c-card__text">{{ text::DELETE_PR_NOTE }}</p>
+      {% if confirmed %}
+      <p class="c-card__text">{{ text::DELETE_CONFIRMED }}</p>
+      <form method="post" action="/delete" class="c-cluster">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <button type="submit" class="c-button c-button--danger">{{ text::DELETE_CONFIRM_BUTTON }}</button>
+        <a href="/" class="c-button c-button--ghost">{{ text::DELETE_CANCEL }}</a>
+      </form>
+      {% else %}
+      <p class="c-card__text">{{ text::DELETE_STEP_AUTH }}</p>
+      <div class="c-cluster">
+        <a href="{{ auth_url }}" class="c-button">{{ text::DELETE_AUTH_BUTTON }}</a>
+        <a href="/" class="c-button c-button--ghost">{{ text::DELETE_CANCEL }}</a>
+      </div>
+      {% endif %}
+    </div>
+{% endblock %}

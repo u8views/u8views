@@ -1,0 +1,96 @@
+/* Chart: the server-rendered SVG of src/chart.rs (an area chart, bars or the heatmap of weekday and hour) inside .c-chart-box. The box scrolls sideways when the screen is
+   narrower than the chart; direction: rtl starts the scroll at the right edge, where the newest days and the value axis are
+   (the chart itself stays ltr). Colors: --color-chart-* (tokens.css). */
+.c-chart-box {
+  overflow-x: auto;
+  direction: rtl;
+}
+
+.c-chart {
+  display: block;
+  width: 100%;
+  min-width: 720px;
+  height: auto;
+  direction: ltr;
+}
+
+.c-chart__bar {
+  fill: var(--color-chart-series);
+}
+
+.c-chart__area {
+  stroke: none;
+}
+
+.c-chart__stop {
+  stop-color: var(--color-chart-fill);
+}
+
+.c-chart__stop--top {
+  stop-opacity: 0.35;
+}
+
+.c-chart__stop--bottom {
+  stop-opacity: 0;
+}
+
+.c-chart__line {
+  fill: none;
+  stroke: var(--color-chart-series);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.c-chart__dot {
+  fill: transparent;
+}
+
+.c-chart__dot:hover {
+  fill: var(--color-chart-series);
+  fill-opacity: 0.25;
+}
+
+.c-chart__grid {
+  stroke: var(--color-border);
+  stroke-width: 1;
+}
+
+.c-chart__label {
+  fill: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.c-chart__label--x {
+  text-anchor: end;
+}
+
+.c-chart__label--mid {
+  text-anchor: middle;
+}
+
+.c-chart__label--row {
+  text-anchor: end;
+}
+
+/* heatmap: a cell is faint when nothing happened and darker in four steps up to the busiest one */
+.c-chart__cell {
+  fill: var(--color-chart-series);
+  fill-opacity: 0.06;
+}
+
+.c-chart__cell--1 {
+  fill-opacity: 0.25;
+}
+
+.c-chart__cell--2 {
+  fill-opacity: 0.45;
+}
+
+.c-chart__cell--3 {
+  fill-opacity: 0.7;
+}
+
+.c-chart__cell--4 {
+  fill-opacity: 1;
+}

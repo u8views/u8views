@@ -1,0 +1,33 @@
+/* Danger zone: <details class="c-danger"><summary class="c-danger__toggle">…</summary><div class="c-danger__body"><p class="c-danger__text">…</p>…the action…</div></details>.
+   Closed, it is one quiet line at the bottom of a page; open, a short explanation and the button that leads to the confirmation. */
+.c-danger {
+  display: block;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.c-danger__toggle {
+  display: inline-block;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.c-danger__toggle:hover {
+  color: var(--color-danger);
+}
+
+.c-danger__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+  padding: var(--space-4);
+  background: var(--color-danger-bg);
+  border: 1px solid var(--color-danger-bd);
+  border-radius: var(--radius-lg);
+}
+
+.c-danger__text {
+  margin: 0;
+  color: var(--color-text);
+}
