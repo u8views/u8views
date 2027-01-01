@@ -39,8 +39,8 @@ The files: `frontend/css/themes.css` (the palette and the themes), `frontend/css
 | `--color-text-on-action` | text on `--color-action` and `-solid` | `#ffffff` |
 | `--color-border` | border, divider | `#dddce4` / `#2b2b38` |
 | `--color-accent` | links, the active item, accent | `#0057ff` / `#8da0ff` |
-| `--color-accent-soft` | light accent, the blue of the logo | `#6d96ff` |
-| `--color-counter-value-bg` | the fill behind the number of a counter, on the site and in the badge: darker than the logo, so that white text is readable (4.7:1) | `#3d6be5` |
+| `--color-accent-soft` | light accent: the ring around the current step of the guide | `#6d96ff` |
+| `--color-counter-value-bg` | the blue of the brand: behind the number of a counter on the site and in the badge, and in the logo; white text on it is readable (4.7:1) | `#3d6be5` |
 | `--color-action`, `-hover`, `-active` | the black main button | `#13161b`, `#242b33`, `#0b0d10` |
 | `--color-focus` | focus ring | as `--color-accent` |
 

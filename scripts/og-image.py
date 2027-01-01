@@ -5,7 +5,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 W, H = 1200, 630
 BG, INK, MUTED = (23, 23, 31), (255, 255, 255), (170, 176, 190)
-DARK, BLUE = (36, 41, 47), (109, 150, 255)
+DARK, BLUE = (36, 41, 47), (61, 107, 229)
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 
 
@@ -20,7 +20,7 @@ draw.rounded_rectangle((80, 90, 80 + 360, 90 + 100), radius=18, fill=DARK)
 draw.rounded_rectangle((80 + 150, 90, 80 + 360, 90 + 100), radius=18, fill=BLUE)
 draw.rectangle((80 + 150, 90, 80 + 190, 90 + 100), fill=BLUE)
 draw.text((80 + 75, 140), "u8", font=font(52), fill=INK, anchor="mm")
-draw.text((80 + 255, 140), "views", font=font(48), fill=BG, anchor="mm")
+draw.text((80 + 255, 140), "views", font=font(48), fill=INK, anchor="mm")
 
 draw.text((80, 280), "Profile views counter", font=font(68), fill=INK)
 draw.text((80, 375), "for your GitHub README", font=font(68), fill=INK)

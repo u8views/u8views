@@ -139,14 +139,17 @@ class Contrast(unittest.TestCase):
                         ratio = contrast(theme[f"--color-{text}"], theme[f"--color-{background}"])
                         self.assertGreaterEqual(ratio, 4.5)
 
-    def test_the_number_of_a_counter_is_readable_and_looks_the_same_in_the_badge(self):
+    def test_the_number_of_a_counter_is_readable_and_its_blue_is_the_same_everywhere(self):
         css = (ROOT / "frontend/css/themes.css").read_text()
         colors = dict(re.findall(r"(--color-counter-[\w-]+): (#[0-9a-f]{6});", css))
         value = colors["--color-counter-value-bg"]
         self.assertGreaterEqual(contrast(colors["--color-counter-label-text"], value), 4.5)
-        for source in ["src/badge.rs", "templates/badge/all.svg", "templates/badge/single.svg"]:
+        logo = "frontend/images/brand/logo-wordmark.svg"
+        for source in ["src/badge.rs", "templates/badge/all.svg", "templates/badge/single.svg", logo]:
             with self.subTest(source=source):
                 self.assertIn(f'"{value.upper()}"', (ROOT / source).read_text())
+        channels = tuple(int(value[i : i + 2], 16) for i in (1, 3, 5))
+        self.assertIn(str(channels), (SCRIPTS / "og-image.py").read_text())
 
 
 class Restore(Scratch):
