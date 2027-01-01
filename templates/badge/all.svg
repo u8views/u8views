@@ -5,7 +5,7 @@
     </clipPath>
     <g clip-path="url(#{{ p.clip_id }})">
       <rect x="{{ p.x }}" width="{{ p.label_width }}" height="24" fill="#24292F"></rect>
-      <rect x="{{ p.x + p.label_width }}" width="{{ p.count_width }}" height="24" fill="#6D96FF"></rect>
+      <rect x="{{ p.x + p.label_width }}" width="{{ p.count_width }}" height="24" fill="#3D6BE5"></rect>
     </g>
     <g
       fill="#fff"

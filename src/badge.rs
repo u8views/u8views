@@ -147,7 +147,8 @@ pub fn error(message: &str) -> Result<String, askama::Error> {
     flat(text::BADGE_ERROR_LABEL, message, COLOR_ERROR)
 }
 
-const COLOR_VALUE: &str = "#6D96FF";
+/// The fill behind the number, the same in `templates/badge/*.svg` and on the site (`--color-counter-value-bg`): scripts/tests checks it.
+const COLOR_VALUE: &str = "#3D6BE5";
 const COLOR_ERROR: &str = "#E05D44";
 
 /// A two-part flat badge, `label | value`, as wide as its text; `value_color` is a hex color from this module.
