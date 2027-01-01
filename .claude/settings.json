@@ -54,18 +54,12 @@
       "Read(**/*.pem)",
       "Read(**/*.key)",
       "Edit(./.env*)",
-      "Write(./.env*)",
       "Edit(./.production.env)",
-      "Write(./.production.env)",
       "Edit(./secrets/**)",
-      "Write(./secrets/**)",
       "Edit(**/*.pem)",
-      "Write(**/*.pem)",
       "Edit(**/*.key)",
-      "Write(**/*.key)",
       "Read(~/.ssh/**)",
       "Edit(~/.ssh/**)",
-      "Write(~/.ssh/**)",
       "Bash(cat ~/.ssh/*)",
       "Bash(ssh-add:*)"
     ]
