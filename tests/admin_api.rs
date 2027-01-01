@@ -24,7 +24,7 @@ struct NoReadme;
 
 impl ReadmeSource for NoReadme {
     fn fetch<'a>(&'a self, _login: &'a str) -> BoxFuture<'a, Result<ProfileReadme, ProbeError>> {
-        Box::pin(async { Ok(ProfileReadme::NoReadme) })
+        Box::pin(async { Ok(ProfileReadme::NoReadme(None)) })
     }
 }
 

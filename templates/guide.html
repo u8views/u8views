@@ -29,7 +29,7 @@
 {% endmacro %}
 {% macro badge_markdown(example) %}[![{{ example.username }} profile views]({{ crate::env::site_url() }}/api/v1/github/profiles/{{ example.provider_user_id }}/views/day-week-month-total-count.svg)]({{ crate::env::site_url() }}/github/{{ example.username }}){% endmacro %}
 {% macro readme_help(example, guide) %}
-    <a href="{{ guide.edit_readme_url }}" class="c-guide__link">{{ text::GUIDE_STEP4_EDIT_LINK }}</a>
+    <a href="{{ guide.edit_readme_url }}" class="c-guide__link">{{ guide.edit_readme_text }}</a>
     <div class="c-guide__panel c-gh">
         <ul class="c-gh__tabs">
             <li><a href="https://github.com/{{ example.username }}" class="c-gh__tab is-current"><img width="10" height="10" src="{{ crate::web::pages::asset_url("img/gh-mock/tab-book.svg") }}" alt="">{{ text::GUIDE_NAV_OVERVIEW }}</a></li>

@@ -3,6 +3,7 @@
 use sqlx::{PgPool, Type};
 use time::OffsetDateTime;
 
+use crate::github::ReadmePlace;
 use crate::provider::GitProvider;
 
 /// Mirrors the `PROFILE_REPO_STATE` enum of the schema.
@@ -77,8 +78,8 @@ pub struct Finding<'a> {
     pub counter: CounterState,
     /// the counter is in the README now
     pub counter_found: bool,
-    /// the branch of the README, when there is one
-    pub branch: Option<&'a str>,
+    /// where the README is or would be, when it is known
+    pub place: Option<&'a ReadmePlace>,
 }
 
 /// Stores the answer of a check. The first sighting of the counter sets `first_seen_at` and is never overwritten.
@@ -98,7 +99,8 @@ pub async fn record(
             last_seen_at  = CASE WHEN $4 = TRUE THEN $5 ELSE last_seen_at END,
             checked_at    = $5,
             next_check_at = $6,
-            readme_branch = $7
+            readme_branch = $7,
+            readme_path   = $8
         WHERE profile_id = $1
         "#,
         profile_id,
@@ -107,7 +109,8 @@ pub async fn record(
         finding.counter_found,
         now,
         next_check_at,
-        finding.branch,
+        finding.place.map(|place| place.branch.as_str()),
+        finding.place.and_then(|place| place.path.as_deref()),
     )
     .execute(pool)
     .await?;
@@ -134,24 +137,29 @@ pub async fn postpone(
     Ok(())
 }
 
-/// A live attempt that got no answer from GitHub: `checked_at` stays, `attempted_at` moves, so the pages do not ask again at once.
-pub async fn attempted(
+/// Takes the right to look at one profile now: `true` for one caller only, and only when the last look (answered or not) was at
+/// `not_after` or earlier. One statement, so of parallel requests one gets it: the others wait for the row and then see the new time.
+pub async fn claim(
     pool: &PgPool,
     profile_id: i64,
     now: OffsetDateTime,
-) -> Result<(), sqlx::Error> {
-    sqlx::query!(
+    not_after: OffsetDateTime,
+) -> Result<bool, sqlx::Error> {
+    let claimed = sqlx::query!(
         r#"
         UPDATE profile_readme_checks
         SET attempted_at = $2
         WHERE profile_id = $1
+          AND (checked_at IS NULL OR checked_at <= $3)
+          AND (attempted_at IS NULL OR attempted_at <= $3)
         "#,
         profile_id,
         now,
+        not_after,
     )
     .execute(pool)
     .await?;
-    Ok(())
+    Ok(claimed.rows_affected() == 1)
 }
 
 /// What is known about one profile: the check and the views counted.
@@ -163,8 +171,8 @@ pub struct Status {
     pub checked_at: Option<OffsetDateTime>,
     /// the last live attempt, answered or not
     pub attempted_at: Option<OffsetDateTime>,
-    /// the branch of the README, when it is known
-    pub branch: Option<String>,
+    /// where the README is or would be, when it is known
+    pub place: Option<ReadmePlace>,
 }
 
 pub async fn status(pool: &PgPool, profile_id: i64) -> Result<Option<Status>, sqlx::Error> {
@@ -172,7 +180,7 @@ pub async fn status(pool: &PgPool, profile_id: i64) -> Result<Option<Status>, sq
         r#"
         SELECT c.repo_state AS "repo_state: RepoState", c.counter_state AS "counter_state: CounterState",
                v.total_views AS total_views, c.checked_at AS checked_at, c.attempted_at AS attempted_at,
-               c.readme_branch AS readme_branch
+               c.readme_branch AS readme_branch, c.readme_path AS readme_path
         FROM profile_readme_checks AS c
             INNER JOIN profile_view_counters AS v ON v.profile_id = c.profile_id
         WHERE c.profile_id = $1
@@ -187,6 +195,9 @@ pub async fn status(pool: &PgPool, profile_id: i64) -> Result<Option<Status>, sq
         total_views: r.total_views,
         checked_at: r.checked_at,
         attempted_at: r.attempted_at,
-        branch: r.readme_branch,
+        place: r.readme_branch.map(|branch| ReadmePlace {
+            branch,
+            path: r.readme_path,
+        }),
     }))
 }

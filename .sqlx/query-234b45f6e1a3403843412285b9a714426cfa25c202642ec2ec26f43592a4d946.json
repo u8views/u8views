@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        UPDATE profile_readme_checks\n        SET attempted_at = $2\n        WHERE profile_id = $1\n          AND (checked_at IS NULL OR checked_at <= $3)\n          AND (attempted_at IS NULL OR attempted_at <= $3)\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Timestamptz",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "234b45f6e1a3403843412285b9a714426cfa25c202642ec2ec26f43592a4d946"
+}

@@ -1,0 +1,136 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        WITH\n            recent AS (\n                SELECT p.id AS id, p.provider_user_id AS provider_user_id, p.username AS username, p.created_at AS created_at,\n                       c.total_views AS total_views, c.windows_hour AS windows_hour, c.hour_views AS hour_views,\n                       c.day_views AS day_views, c.week_views AS week_views, c.month_views AS month_views\n                FROM profiles AS p\n                    INNER JOIN profile_view_counters AS c ON c.profile_id = p.id\n                WHERE p.provider = $1\n                  AND p.deletion_requested_at IS NULL\n                  AND c.total_views > 0\n                ORDER BY p.id DESC\n                LIMIT $2\n            )\n        SELECT r.id AS id, r.provider_user_id AS provider_user_id, r.username AS username, r.created_at AS created_at,\n               r.windows_hour AS windows_hour,\n               r.total_views  AS total,\n               CASE WHEN r.windows_hour = $3 THEN r.hour_views  ELSE COALESCE(s.hour_views, 0)::BIGINT  END AS \"hour!\",\n               CASE WHEN r.windows_hour = $3 THEN r.day_views   ELSE COALESCE(s.day_views, 0)::BIGINT   END AS \"day!\",\n               CASE WHEN r.windows_hour = $3 THEN r.week_views  ELSE COALESCE(s.week_views, 0)::BIGINT  END AS \"week!\",\n               CASE WHEN r.windows_hour = $3 THEN r.month_views ELSE COALESCE(s.month_views, 0)::BIGINT END AS \"month!\"\n        FROM recent AS r\n            LEFT JOIN LATERAL (SELECT SUM(h.views) FILTER (WHERE h.hour >= $3) AS hour_views,\n                                      SUM(h.views) FILTER (WHERE h.hour >= $4) AS day_views,\n                                      SUM(h.views) FILTER (WHERE h.hour >= $5) AS week_views,\n                                      SUM(h.views)                             AS month_views\n                               FROM profile_hourly_views AS h\n                               WHERE h.profile_id = r.id\n                                 AND h.hour >= $6\n                                 AND r.windows_hour <> $3) AS s ON TRUE\n        ORDER BY r.id DESC\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "profiles",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "provider_user_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "profiles",
+            "name": "provider_user_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "username",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "profiles",
+            "name": "username"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "profiles",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "windows_hour",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "profile_view_counters",
+            "name": "windows_hour"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "total",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "profile_view_counters",
+            "name": "total_views"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "hour!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "day!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
+        "name": "week!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 9,
+        "name": "month!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        {
+          "Custom": {
+            "name": "git_provider",
+            "kind": {
+              "Enum": [
+                "github",
+                "gitlab",
+                "codeberg",
+                "gitea_com",
+                "bitbucket",
+                "sourcehut",
+                "gitee"
+              ]
+            }
+          }
+        },
+        "Int8",
+        "Timestamptz",
+        "Timestamptz",
+        "Timestamptz",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "4ec0201807c2a6c4b8d002a4a02d0d8a2f9bfd8fbad4e2f5d6abc232fbc0dd5f"
+}

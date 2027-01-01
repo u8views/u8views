@@ -7,6 +7,7 @@ use percent_encoding::{AsciiSet, CONTROLS, utf8_percent_encode};
 use time::OffsetDateTime;
 
 use crate::db::readme_check::{CounterState, RepoState};
+use crate::github::ReadmePlace;
 use crate::text;
 
 /// How far the user is.
@@ -87,8 +88,10 @@ pub struct GuideView {
     pub full: bool,
     /// GitHub's "new repository" form with the owner, the name and the visibility filled in (a link cannot tick the README box)
     pub create_repo_url: String,
-    /// GitHub's editor of the README
+    /// GitHub's editor of the README, or its form for a new file when the repository has no README
     pub edit_readme_url: String,
+    /// the text of that link
+    pub edit_readme_text: &'static str,
 }
 
 impl GuideView {
@@ -135,7 +138,9 @@ fn fill(template: &str, username: &str) -> String {
 
 /// The branch of a new repository on GitHub: the best guess while the README has not been read.
 const USUAL_BRANCH: &str = "main";
-/// What a branch name may have and the path of a URL may not (`/` stays: GitHub reads `edit/my/branch/README.md`).
+/// The file of a README, while it is not known, and of a new one.
+const USUAL_README: &str = "README.md";
+/// What a branch or a file name may have and the path of a URL may not (`/` stays: GitHub reads `edit/my/branch/README.md`).
 const IN_A_PATH: &AsciiSet = &CONTROLS
     .add(b' ')
     .add(b'"')
@@ -150,15 +155,31 @@ const IN_A_PATH: &AsciiSet = &CONTROLS
 
 /// `username` is a login (letters, digits, hyphens), so it needs no escaping in the URLs below. The steps say what is left to do:
 /// there is no status banner (a removed badge or a failed look send the user back to the badge steps).
-pub fn view(stage: Stage, username: &str, branch: Option<&str>) -> GuideView {
-    let branch = utf8_percent_encode(branch.unwrap_or(USUAL_BRANCH), IN_A_PATH);
+pub fn view(stage: Stage, username: &str, place: Option<&ReadmePlace>) -> GuideView {
+    let branch = place.map_or(USUAL_BRANCH, |place| place.branch.as_str());
+    let branch = utf8_percent_encode(branch, IN_A_PATH);
+    let path = place.map_or(Some(USUAL_README), |place| place.path.as_deref());
+    let (edit_readme_url, edit_readme_text) = match path {
+        Some(path) => (
+            format!(
+                "https://github.com/{username}/{username}/edit/{branch}/{}",
+                utf8_percent_encode(path, IN_A_PATH)
+            ),
+            text::GUIDE_STEP4_EDIT_LINK,
+        ),
+        None => (
+            format!(
+                "https://github.com/{username}/{username}/new/{branch}?filename={USUAL_README}"
+            ),
+            text::GUIDE_STEP4_CREATE_LINK,
+        ),
+    };
     GuideView {
         create_repo_url: format!(
             "https://github.com/new?owner={username}&name={username}&visibility=public"
         ),
-        edit_readme_url: format!(
-            "https://github.com/{username}/{username}/edit/{branch}/README.md"
-        ),
+        edit_readme_url,
+        edit_readme_text,
         repo_done_title: fill(text::GUIDE_STEP2_DONE, username),
         checking: stage == Stage::Checking,
         full: false,
@@ -183,7 +204,7 @@ mod tests {
             total_views: views,
             checked_at: None,
             attempted_at: None,
-            branch: None,
+            place: None,
         })
     }
 
@@ -270,18 +291,47 @@ mod tests {
     }
 
     #[test]
-    fn the_link_to_the_editor_has_the_branch_of_the_repository() {
-        for (branch, in_the_link) in [
-            (None, "main"),
-            (Some("master"), "master"),
-            (Some("my/branch"), "my/branch"),
-            (Some("a#b%c"), "a%23b%25c"),
+    fn the_link_goes_to_the_readme_or_to_a_new_one() {
+        let link = |place: Option<(&str, Option<&str>)>| {
+            let place = place.map(|(branch, path)| ReadmePlace {
+                branch: branch.to_owned(),
+                path: path.map(str::to_owned),
+            });
+            let view = super::view(Stage::NoCounter, "octocat", place.as_ref());
+            let rest = view
+                .edit_readme_url
+                .strip_prefix("https://github.com/octocat/octocat/");
+            (rest.unwrap().to_owned(), view.edit_readme_text)
+        };
+        for (place, expected) in [
+            (None, "edit/main/README.md"),
+            (Some(("master", Some("README.md"))), "edit/master/README.md"),
+            (Some(("main", Some("readme.md"))), "edit/main/readme.md"),
+            (
+                Some(("main", Some(".github/README.md"))),
+                "edit/main/.github/README.md",
+            ),
+            (
+                Some(("my/branch", Some("a b?.md"))),
+                "edit/my/branch/a%20b%3F.md",
+            ),
+            (
+                Some(("a#b%c", Some("README.md"))),
+                "edit/a%23b%25c/README.md",
+            ),
         ] {
             assert_eq!(
-                super::view(Stage::NoCounter, "octocat", branch).edit_readme_url,
-                format!("https://github.com/octocat/octocat/edit/{in_the_link}/README.md")
+                link(place),
+                (expected.to_owned(), text::GUIDE_STEP4_EDIT_LINK)
             );
         }
+        assert_eq!(
+            link(Some(("master", None))),
+            (
+                "new/master?filename=README.md".to_owned(),
+                text::GUIDE_STEP4_CREATE_LINK
+            )
+        );
     }
 
     fn classes(stage: Stage) -> [&'static str; 4] {

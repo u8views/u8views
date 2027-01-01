@@ -712,6 +712,54 @@ async fn concurrent_views_on_both_sides_of_an_hour_are_not_lost(pool: PgPool) {
     assert_eq!((counts.day, counts.total), (VIEWS, VIEWS));
 }
 
+/// A view that is committed while a page refreshes the cached windows is in them: the sum must not read a snapshot from before the lock.
+#[sqlx::test]
+async fn a_refresh_at_the_turn_of_the_hour_keeps_the_last_views_of_the_old_one(pool: PgPool) {
+    let (before, after) = (utc(2026, 12, 3, 13, 59), utc(2026, 12, 3, 14, 0));
+    let h = Harness::new(pool.clone(), before);
+    let profile = h.profile().await;
+    // newer profiles with a month of views: the list refreshes them first, so there is time for a view before it comes to ours
+    for i in 0..20 {
+        let id = create_profile(&pool, &format!("9{i}"), &format!("newer{i}"), before).await;
+        sqlx::query(
+            "INSERT INTO profile_hourly_views (profile_id, hour, views)
+             SELECT $1, $2 - n * INTERVAL '1 hour', 1 FROM GENERATE_SERIES(1, 700) AS n",
+        )
+        .bind(id)
+        .bind(truncate_to_hour(before))
+        .execute(&pool)
+        .await
+        .unwrap();
+        views::record(&pool, id, before).await.unwrap().unwrap();
+    }
+    for round in 0..60 {
+        // all the cached windows are of the old hour again
+        views::record(&pool, profile, before)
+            .await
+            .unwrap()
+            .unwrap();
+        sqlx::query("UPDATE profile_view_counters SET windows_hour = $1")
+            .bind(truncate_to_hour(before))
+            .execute(&pool)
+            .await
+            .unwrap();
+        let list = tokio::spawn({
+            let pool = pool.clone();
+            async move { profile::recent_with_views(&pool, GitProvider::Github, 32, after).await }
+        });
+        // one view: a second one would sum the windows anew and hide the loss
+        tokio::time::sleep(std::time::Duration::from_micros(250 * (round % 20))).await;
+        views::record(&pool, profile, before)
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(list.await.unwrap().unwrap().len(), 21);
+        // every view is of the last day, whichever hour the cache is at
+        let (_, total, _, day, week, month) = cached_windows(&h, profile).await;
+        assert_eq!((day, week, month), (total, total, total), "round {round}");
+    }
+}
+
 #[sqlx::test]
 async fn a_busy_hour_turns_the_badge_into_a_pixel(pool: PgPool) {
     let h = Harness::new(pool, utc(2026, 12, 3, 10, 15));

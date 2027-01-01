@@ -180,7 +180,7 @@ async fn a_failure_postpones_that_profile_and_the_round_goes_on(pool: PgPool) {
     register(&pool, "2", "fine", at(10, 9)).await;
     let source = FakeSource::default();
     source.set("broken", Err(ProbeError::Other("HTTP 500".into())));
-    source.set("fine", Ok(ProfileReadme::NoReadme));
+    source.set("fine", Ok(ProfileReadme::NoReadme(None)));
     let clock = clock_at(Arc::new(Mutex::new(at(10, 10))));
 
     let result = round(&pool, &clock, &source).await;
@@ -240,6 +240,42 @@ async fn a_live_look_without_an_answer_is_remembered_so_pages_do_not_repeat_it(p
         &status,
         now + time::Duration::seconds(61)
     ));
+}
+
+#[sqlx::test]
+async fn of_parallel_looks_at_one_profile_only_one_asks_github(pool: PgPool) {
+    let id = register(&pool, "1", "waiting", at(10, 9)).await;
+    let source = Arc::new(FakeSource::default());
+    source.set("waiting", Ok(ProfileReadme::Text("hello".into())));
+    let now = Arc::new(Mutex::new(at(10, 10)));
+    let look = || {
+        let (pool, source, now) = (pool.clone(), source.clone(), now.clone());
+        tokio::spawn(async move {
+            readme::check_profile(
+                &pool,
+                &clock_at(now),
+                source.as_ref(),
+                &readme::markers("u8views.com"),
+                id,
+                "waiting",
+                u8views::db::readme_check::CounterState::Unknown,
+            )
+            .await
+            .unwrap()
+        })
+    };
+    let mut looked = 0;
+    for task in (0..10).map(|_| look()).collect::<Vec<_>>() {
+        looked += usize::from(task.await.unwrap());
+    }
+    assert_eq!((looked, source.asked().len()), (1, 1));
+
+    // the next one is allowed a minute later
+    *now.lock().unwrap() += time::Duration::seconds(59);
+    assert!(!look().await.unwrap());
+    *now.lock().unwrap() += time::Duration::seconds(1);
+    assert!(look().await.unwrap());
+    assert_eq!(source.asked().len(), 2);
 }
 
 #[sqlx::test]

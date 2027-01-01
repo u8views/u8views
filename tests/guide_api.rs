@@ -13,7 +13,7 @@ use u8views::clock::Clock;
 use u8views::db::{profile, session, views};
 use u8views::github::{
     BoxFuture, GithubClient, GithubError, GithubUser, ProbeError, ProfileReadme, Readme,
-    ReadmeSource,
+    ReadmePlace, ReadmeSource,
 };
 use u8views::provider::GitProvider;
 use u8views::web::{AppState, router};
@@ -233,7 +233,10 @@ async fn the_link_to_the_editor_follows_the_default_branch(pool: PgPool) {
     let on = |branch: &str| {
         ProfileReadme::Text(Readme {
             text: "# hi".into(),
-            branch: Some(branch.into()),
+            place: Some(ReadmePlace {
+                branch: branch.into(),
+                path: Some("README.md".into()),
+            }),
         })
     };
     let links = |body: &str, branch: &str| {
@@ -254,6 +257,33 @@ async fn the_link_to_the_editor_follows_the_default_branch(pool: PgPool) {
     site.advance(61);
     let (_, _, body) = site.page("/", Some(&sid)).await;
     assert_eq!((links(&body, "main"), links(&body, "master")), (2, 0));
+}
+
+#[sqlx::test]
+async fn a_repository_without_a_readme_gets_a_link_that_creates_it(pool: PgPool) {
+    let place = |path: Option<&str>| ReadmePlace {
+        branch: "main".into(),
+        path: path.map(str::to_owned),
+    };
+    let site = Site::new(pool, ProfileReadme::NoReadme(Some(place(None))));
+    let (_, sid) = site.user("alice").await;
+    let (_, _, body) = site.page("/", Some(&sid)).await;
+    let new = "https://github.com/alice/alice/new/main?filename=README.md";
+    assert_eq!(body.matches(new).count(), 2, "{body}");
+    assert!(body.contains("Go to create the README.md file"));
+    assert!(!body.contains("alice/alice/edit/"));
+
+    // it is there now, with a name of its own
+    site.readme.set(Ok(ProfileReadme::Text(Readme {
+        text: "# hi".into(),
+        place: Some(place(Some("readme.md"))),
+    })));
+    site.advance(61);
+    let (_, _, body) = site.page("/", Some(&sid)).await;
+    let edit = "https://github.com/alice/alice/edit/main/readme.md";
+    assert_eq!(body.matches(edit).count(), 2);
+    assert!(body.contains("Go to edit the README.md file"));
+    assert!(!body.contains(new));
 }
 
 #[sqlx::test]

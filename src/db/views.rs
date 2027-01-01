@@ -152,23 +152,49 @@ async fn record_new_hour(
     Ok(Some(counts))
 }
 
-/// The counters as of `now`, without counting a view. Inside the cached hour this is one row read; after the hour changed
-/// without a view the windows are summed on the fly (nothing is written; the home page history, `profile::recent_with_views`, and the profile page, `counts_warming_cache`, warm the cache).
-/// `None`: the profile has no counters row.
-///
-/// One statement: the `LEFT JOIN LATERAL` sums the hourly rows only for a stale `windows_hour` (`c.windows_hour <> $2` inside
-/// it is a one-time filter, so a fresh row never touches `profile_hourly_views`). The same expression is in
-/// `profile::recent_with_views`: a query macro needs a literal, so it is repeated.
+/// The counters as of `now`, without counting a view. Nothing is written; the home page history (`profile::recent_with_views`) and
+/// the profile page (`counts_warming_cache`) warm the cache. `None`: the profile has no counters row.
 pub async fn counts(
     pool: &PgPool,
     profile_id: i64,
     now: OffsetDateTime,
 ) -> Result<Option<ViewCounts>, sqlx::Error> {
+    let read = read(pool, profile_id, &Windows::at(now)).await?;
+    Ok(read.map(|(counts, _)| counts))
+}
+
+/// The same numbers as `counts`, and when the cached windows are older than the current hour they are refreshed (`refresh_windows`),
+/// so the next views and reads of this profile take the fast path. Nothing is written for a fresh row.
+pub async fn counts_warming_cache(
+    pool: &PgPool,
+    profile_id: i64,
+    now: OffsetDateTime,
+) -> Result<Option<ViewCounts>, sqlx::Error> {
     let w = Windows::at(now);
-    sqlx::query_as!(
-        ViewCounts,
+    let Some((counts, windows_hour)) = read(pool, profile_id, &w).await? else {
+        return Ok(None);
+    };
+    if windows_hour < w.hour {
+        refresh_windows(pool, &[profile_id], &w).await?;
+    }
+    Ok(Some(counts))
+}
+
+/// The counters and the hour of the cached windows. Inside the cached hour this is one row read; after the hour changed without a
+/// view the windows are summed on the fly.
+///
+/// One statement: the `LEFT JOIN LATERAL` sums the hourly rows only for a stale `windows_hour` (`c.windows_hour <> $2` inside
+/// it is a one-time filter, so a fresh row never touches `profile_hourly_views`). The same expression is in
+/// `profile::recent_with_views`: a query macro needs a literal, so it is repeated.
+async fn read(
+    pool: &PgPool,
+    profile_id: i64,
+    w: &Windows,
+) -> Result<Option<(ViewCounts, OffsetDateTime)>, sqlx::Error> {
+    let row = sqlx::query!(
         r#"
-        SELECT c.total_views AS "total!",
+        SELECT c.windows_hour AS windows_hour,
+               c.total_views  AS total,
                CASE WHEN c.windows_hour = $2 THEN c.hour_views  ELSE COALESCE(s.hour_views, 0)::BIGINT  END AS "hour!",
                CASE WHEN c.windows_hour = $2 THEN c.day_views   ELSE COALESCE(s.day_views, 0)::BIGINT   END AS "day!",
                CASE WHEN c.windows_hour = $2 THEN c.week_views  ELSE COALESCE(s.week_views, 0)::BIGINT  END AS "week!",
@@ -191,81 +217,74 @@ pub async fn counts(
         w.month_from,
     )
     .fetch_optional(pool)
-    .await
+    .await?;
+    Ok(row.map(|r| {
+        let counts = ViewCounts {
+            hour: r.hour,
+            day: r.day,
+            week: r.week,
+            month: r.month,
+            total: r.total,
+        };
+        (counts, r.windows_hour)
+    }))
 }
 
-/// The same numbers as `counts`, and the profile page warms the cache like the history of the home page does
-/// (`profile::recent_with_views`): when `windows_hour` is older than the current hour, the windows are summed once and written
-/// under the current hour, so the next views and reads of this profile take the fast path. Nothing is written for a fresh row.
+/// Brings the cached windows of these profiles to the current hour: sums them once and stores them with `windows_hour`.
 ///
-/// One statement. `stale` locks the row (`FOR NO KEY UPDATE SKIP LOCKED`) and re-checks `windows_hour < $2` after the lock
-/// (READ COMMITTED); every writer that changes the windows of the current hour sets `windows_hour` in the same transaction, so
-/// a row that someone refreshed or recorded meanwhile drops out of `stale` and no concurrent view is lost. `SKIP LOCKED` never
-/// waits: a page view does not queue behind the views of the badge; a skipped row, or one already ahead of `now`, is summed on
-/// the fly as in `counts`. The same expression is in `profile::recent_with_views` (a query macro needs a literal, so it is repeated).
-/// `None`: the profile has no counters row.
-pub async fn counts_warming_cache(
+/// Two statements on purpose, as in `record_new_hour`: the sum starts after the rows are locked, so it sees every view that was
+/// committed before. In one statement it would read the snapshot from before the lock and lose a view committed in between.
+/// `windows_hour < $2` is checked again under the lock, so a row that somebody has refreshed meanwhile is left alone. `SKIP LOCKED`
+/// never waits: a page does not queue behind the views, and two lists cannot deadlock.
+pub(crate) async fn refresh_windows(
     pool: &PgPool,
-    profile_id: i64,
-    now: OffsetDateTime,
-) -> Result<Option<ViewCounts>, sqlx::Error> {
-    let w = Windows::at(now);
-    sqlx::query_as!(
-        ViewCounts,
+    profile_ids: &[i64],
+    w: &Windows,
+) -> Result<(), sqlx::Error> {
+    let mut tx = pool.begin().await?;
+    let locked = sqlx::query_scalar!(
         r#"
-        WITH
-            stale AS (
-                SELECT c.profile_id AS profile_id
-                FROM profile_view_counters AS c
-                WHERE c.profile_id = $1
-                  AND c.windows_hour < $2
-                FOR NO KEY UPDATE SKIP LOCKED
-            ),
-            refreshed AS (
-                UPDATE profile_view_counters AS c
-                SET windows_hour = $2,
-                    hour_views   = s.hour_views,
-                    day_views    = s.day_views,
-                    week_views   = s.week_views,
-                    month_views  = s.month_views
-                FROM stale AS st
-                    INNER JOIN LATERAL (SELECT COALESCE(SUM(h.views) FILTER (WHERE h.hour >= $2), 0)::BIGINT AS hour_views,
-                                               COALESCE(SUM(h.views) FILTER (WHERE h.hour >= $3), 0)::BIGINT AS day_views,
-                                               COALESCE(SUM(h.views) FILTER (WHERE h.hour >= $4), 0)::BIGINT AS week_views,
-                                               COALESCE(SUM(h.views), 0)::BIGINT                             AS month_views
-                                        FROM profile_hourly_views AS h
-                                        WHERE h.profile_id = st.profile_id
-                                          AND h.hour >= $5) AS s ON TRUE
-                WHERE c.profile_id = st.profile_id
-                RETURNING c.profile_id AS profile_id, c.total_views AS total_views, c.hour_views AS hour_views,
-                          c.day_views AS day_views, c.week_views AS week_views, c.month_views AS month_views
-            )
-        SELECT COALESCE(f.total_views, c.total_views) AS "total!",
-               COALESCE(f.hour_views, CASE WHEN c.windows_hour = $2 THEN c.hour_views ELSE COALESCE(s.hour_views, 0)::BIGINT END)    AS "hour!",
-               COALESCE(f.day_views, CASE WHEN c.windows_hour = $2 THEN c.day_views ELSE COALESCE(s.day_views, 0)::BIGINT END)      AS "day!",
-               COALESCE(f.week_views, CASE WHEN c.windows_hour = $2 THEN c.week_views ELSE COALESCE(s.week_views, 0)::BIGINT END)   AS "week!",
-               COALESCE(f.month_views, CASE WHEN c.windows_hour = $2 THEN c.month_views ELSE COALESCE(s.month_views, 0)::BIGINT END) AS "month!"
+        SELECT c.profile_id AS profile_id
         FROM profile_view_counters AS c
-            LEFT JOIN refreshed AS f ON f.profile_id = c.profile_id
-            LEFT JOIN LATERAL (SELECT SUM(h.views) FILTER (WHERE h.hour >= $2) AS hour_views,
-                                      SUM(h.views) FILTER (WHERE h.hour >= $3) AS day_views,
-                                      SUM(h.views) FILTER (WHERE h.hour >= $4) AS week_views,
-                                      SUM(h.views)                             AS month_views
-                               FROM profile_hourly_views AS h
-                               WHERE h.profile_id = c.profile_id
-                                 AND h.hour >= $5
-                                 AND c.windows_hour <> $2
-                                 AND f.profile_id IS NULL) AS s ON TRUE
-        WHERE c.profile_id = $1
+        WHERE c.profile_id = ANY ($1)
+          AND c.windows_hour < $2
+        FOR NO KEY UPDATE SKIP LOCKED
         "#,
-        profile_id,
+        profile_ids,
+        w.hour,
+    )
+    .fetch_all(&mut *tx)
+    .await?;
+    if locked.is_empty() {
+        return Ok(());
+    }
+    sqlx::query!(
+        r#"
+        UPDATE profile_view_counters AS c
+        SET windows_hour = $2,
+            hour_views   = s.hour_views,
+            day_views    = s.day_views,
+            week_views   = s.week_views,
+            month_views  = s.month_views
+        FROM UNNEST($1::BIGINT[]) AS l (profile_id)
+            INNER JOIN LATERAL (SELECT COALESCE(SUM(h.views) FILTER (WHERE h.hour >= $2), 0)::BIGINT AS hour_views,
+                                       COALESCE(SUM(h.views) FILTER (WHERE h.hour >= $3), 0)::BIGINT AS day_views,
+                                       COALESCE(SUM(h.views) FILTER (WHERE h.hour >= $4), 0)::BIGINT AS week_views,
+                                       COALESCE(SUM(h.views), 0)::BIGINT                             AS month_views
+                                FROM profile_hourly_views AS h
+                                WHERE h.profile_id = l.profile_id
+                                  AND h.hour >= $5) AS s ON TRUE
+        WHERE c.profile_id = l.profile_id
+        "#,
+        &locked,
         w.hour,
         w.day_from,
         w.week_from,
         w.month_from,
     )
-    .fetch_optional(pool)
-    .await
+    .execute(&mut *tx)
+    .await?;
+    tx.commit().await
 }
 
 /// Only the total of views (no windows, no `SUM` over the hourly rows even when `windows_hour` is stale): for pages that only

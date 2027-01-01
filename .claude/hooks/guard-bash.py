@@ -26,7 +26,7 @@ JUST_BLOCKED = {
     "deploy", "rollback", "ship", "provision",
     "ship-restart", "ship-up",
     # a shell on the server, a server-wide Docker upgrade, the production secrets file
-    "ssh", "docker-upgrade", "env-init-prod",
+    "ssh", "docker-upgrade", "env-init-prod", "generate-production-environment-file",
     # creates a database role with a password
     "db-app-role",
 }

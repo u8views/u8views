@@ -56,11 +56,11 @@ autovacuum was not needed.
   also locks the row, and the `INSERT … ON CONFLICT` into the hourly table from its result. The first view of a new hour is a transaction:
   `FOR UPDATE` of the counters with the `INSERT … ON CONFLICT`, then a separate `UPDATE` that computes the windows. It is separate on purpose: in
   one statement the `SUM` would read a snapshot from before the wait for the lock and miss the hours committed meanwhile.
-- **The history on the home page and the profile page warm the cache** (`profile::recent_with_views`, `views::counts_warming_cache`): they lock the
-  rows with an old `windows_hour` (`FOR NO KEY UPDATE … SKIP LOCKED`, the condition is checked again under the lock), compute the windows with one
-  `SUM` per profile and store them with `windows_hour`. No parallel view is lost, because whoever changes the windows of the current hour sets
-  `windows_hour` in the same transaction. `SKIP LOCKED` does not wait, so two lists cannot deadlock. At most one write per profile and hour.
-  The badges and `count.json` (`views::counts`) write nothing.
+- **The history on the home page and the profile page warm the cache** (`profile::recent_with_views`, `views::counts_warming_cache`): they read
+  the counters and, when a `windows_hour` is old, call `views::refresh_windows`. It is a transaction of two statements for the same reason as
+  above: first it locks the rows (`FOR NO KEY UPDATE … SKIP LOCKED`, `windows_hour` is checked again under the lock), then it computes the
+  windows with one `SUM` per profile and stores them. `SKIP LOCKED` does not wait, so two lists cannot deadlock. At most one write per profile
+  and hour. The badges and `count.json` (`views::counts`) write nothing.
 - The list of 32 out of 3000 profiles: 0.13 ms when the rows are fresh, 9 ms once an hour when they are not (1 CPU, `pgbench`).
 - `windows_hour` is `NOT NULL` without a default: the application sets it when it creates the row, together with the profile.
 - A correction of the hourly table from outside reaches the counters at the next hour.

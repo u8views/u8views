@@ -1,7 +1,7 @@
 use sqlx::PgPool;
 use time::OffsetDateTime;
 
-use crate::db::views::ViewCounts;
+use crate::db::views::{self, ViewCounts};
 use crate::provider::GitProvider;
 use crate::windows::{Windows, truncate_to_hour};
 
@@ -105,19 +105,9 @@ pub struct HistoryProfile {
 }
 
 /// The newest visible profiles that have at least one view (the badge is on a profile and works), newest first, with their
-/// counters as of `now`: one statement for the whole list, and it also warms the cache of `profile_view_counters`.
-///
-/// A row whose `windows_hour` is older than the current hour is refreshed in the same statement (`refreshed`: the windows are
-/// summed once and written with `windows_hour`), so the next reader of the list, and the next view of that profile, find fresh
-/// windows. This is safe without losing a concurrent view: `stale` locks the rows and re-checks `windows_hour < $3` after the
-/// lock (READ COMMITTED), and every writer that changes the windows of the current hour sets `windows_hour` in the same
-/// transaction, so a row that someone refreshed or recorded meanwhile drops out of `stale`. `SKIP LOCKED` never waits (no deadlock
-/// between two lists, no queue behind a view); a skipped row, or one already ahead of `now`, is summed on the fly as in
-/// `views::counts` and `views::counts_warming_cache` (the same rule, repeated here because a query macro needs a literal).
-///
-/// The counters are read once, with the profiles (`recent`), and locked row by row through a `LATERAL` primary-key lookup: written
-/// as a join, the planner scanned the whole counters table three times (cost grows with the number of profiles; in the benchmark
-/// 5x the CPU of the plain read when nothing was stale, and a third less throughput next to concurrent views).
+/// counters as of `now`. Rows whose cached windows are older than the current hour are summed on the fly, as in `views::counts`
+/// (the same expression, repeated because a query macro needs a literal), and then refreshed in the cache
+/// (`views::refresh_windows`), so the next reader of the list and the next view of those profiles find fresh windows.
 pub async fn recent_with_views(
     pool: &PgPool,
     provider: GitProvider,
@@ -139,43 +129,15 @@ pub async fn recent_with_views(
                   AND c.total_views > 0
                 ORDER BY p.id DESC
                 LIMIT $2
-            ),
-            stale AS (
-                SELECT l.profile_id AS profile_id
-                FROM recent AS r
-                    INNER JOIN LATERAL (SELECT c.profile_id AS profile_id
-                                        FROM profile_view_counters AS c
-                                        WHERE c.profile_id = r.id
-                                          AND c.windows_hour < $3
-                                        FOR NO KEY UPDATE SKIP LOCKED) AS l ON TRUE
-            ),
-            refreshed AS (
-                UPDATE profile_view_counters AS c
-                SET windows_hour = $3,
-                    hour_views   = s.hour_views,
-                    day_views    = s.day_views,
-                    week_views   = s.week_views,
-                    month_views  = s.month_views
-                FROM stale AS st
-                    INNER JOIN LATERAL (SELECT COALESCE(SUM(h.views) FILTER (WHERE h.hour >= $3), 0)::BIGINT AS hour_views,
-                                               COALESCE(SUM(h.views) FILTER (WHERE h.hour >= $4), 0)::BIGINT AS day_views,
-                                               COALESCE(SUM(h.views) FILTER (WHERE h.hour >= $5), 0)::BIGINT AS week_views,
-                                               COALESCE(SUM(h.views), 0)::BIGINT                             AS month_views
-                                        FROM profile_hourly_views AS h
-                                        WHERE h.profile_id = st.profile_id
-                                          AND h.hour >= $6) AS s ON TRUE
-                WHERE c.profile_id = st.profile_id
-                RETURNING c.profile_id AS profile_id, c.hour_views AS hour_views, c.day_views AS day_views,
-                          c.week_views AS week_views, c.month_views AS month_views
             )
         SELECT r.id AS id, r.provider_user_id AS provider_user_id, r.username AS username, r.created_at AS created_at,
-               r.total_views AS "total!",
-               COALESCE(f.hour_views, CASE WHEN r.windows_hour = $3 THEN r.hour_views ELSE COALESCE(s.hour_views, 0)::BIGINT END)    AS "hour!",
-               COALESCE(f.day_views, CASE WHEN r.windows_hour = $3 THEN r.day_views ELSE COALESCE(s.day_views, 0)::BIGINT END)      AS "day!",
-               COALESCE(f.week_views, CASE WHEN r.windows_hour = $3 THEN r.week_views ELSE COALESCE(s.week_views, 0)::BIGINT END)   AS "week!",
-               COALESCE(f.month_views, CASE WHEN r.windows_hour = $3 THEN r.month_views ELSE COALESCE(s.month_views, 0)::BIGINT END) AS "month!"
+               r.windows_hour AS windows_hour,
+               r.total_views  AS total,
+               CASE WHEN r.windows_hour = $3 THEN r.hour_views  ELSE COALESCE(s.hour_views, 0)::BIGINT  END AS "hour!",
+               CASE WHEN r.windows_hour = $3 THEN r.day_views   ELSE COALESCE(s.day_views, 0)::BIGINT   END AS "day!",
+               CASE WHEN r.windows_hour = $3 THEN r.week_views  ELSE COALESCE(s.week_views, 0)::BIGINT  END AS "week!",
+               CASE WHEN r.windows_hour = $3 THEN r.month_views ELSE COALESCE(s.month_views, 0)::BIGINT END AS "month!"
         FROM recent AS r
-            LEFT JOIN refreshed AS f ON f.profile_id = r.id
             LEFT JOIN LATERAL (SELECT SUM(h.views) FILTER (WHERE h.hour >= $3) AS hour_views,
                                       SUM(h.views) FILTER (WHERE h.hour >= $4) AS day_views,
                                       SUM(h.views) FILTER (WHERE h.hour >= $5) AS week_views,
@@ -183,8 +145,7 @@ pub async fn recent_with_views(
                                FROM profile_hourly_views AS h
                                WHERE h.profile_id = r.id
                                  AND h.hour >= $6
-                                 AND r.windows_hour <> $3
-                                 AND f.profile_id IS NULL) AS s ON TRUE
+                                 AND r.windows_hour <> $3) AS s ON TRUE
         ORDER BY r.id DESC
         "#,
         provider as GitProvider,
@@ -196,6 +157,14 @@ pub async fn recent_with_views(
     )
     .fetch_all(pool)
     .await?;
+    let stale: Vec<i64> = rows
+        .iter()
+        .filter(|r| r.windows_hour < w.hour)
+        .map(|r| r.id)
+        .collect();
+    if !stale.is_empty() {
+        views::refresh_windows(pool, &stale, &w).await?;
+    }
     Ok(rows
         .into_iter()
         .map(|r| HistoryProfile {

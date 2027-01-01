@@ -259,33 +259,42 @@ impl HttpGithubClient {
 pub enum ProfileReadme {
     /// there is no repository named like the account
     RepoMissing,
-    /// the repository exists, but has no README
-    NoReadme,
+    /// the repository exists, but has no README; where a new one would go, when GitHub says
+    NoReadme(Option<ReadmePlace>),
     Text(Readme),
 }
 
 impl ProfileReadme {
-    /// The branch the README was read from: the default branch of the repository.
-    pub fn branch(&self) -> Option<&str> {
+    pub fn place(&self) -> Option<&ReadmePlace> {
         match self {
-            Self::Text(readme) => readme.branch.as_deref(),
-            Self::RepoMissing | Self::NoReadme => None,
+            Self::Text(readme) => readme.place.as_ref(),
+            Self::NoReadme(place) => place.as_ref(),
+            Self::RepoMissing => None,
         }
     }
+}
+
+/// Where the README is, for the link to GitHub's editor.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ReadmePlace {
+    /// the default branch of the repository
+    pub branch: String,
+    /// the file (`README.md`, `readme.md`, `.github/README.md`); `None`: there is no README
+    pub path: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Readme {
     pub text: String,
-    pub branch: Option<String>,
+    pub place: Option<ReadmePlace>,
 }
 
-/// A text from an unknown branch.
+/// A text from an unknown place.
 impl From<&str> for Readme {
     fn from(text: &str) -> Self {
         Self {
             text: text.to_owned(),
-            branch: None,
+            place: None,
         }
     }
 }
@@ -328,13 +337,15 @@ impl ReadmeSource for NoReadmeSource {
     }
 }
 
-/// How much of an answer with a README is read: a hostile one must not fill the memory. GitHub sends the text of files up to 1 MB, in
+/// How much of an answer is read: a hostile one must not fill the memory. GitHub sends the text of files up to 1 MB, in
 /// base64, which makes it a third longer.
-const README_ANSWER_MAX_BYTES: usize = 2 << 20;
+const ANSWER_MAX_BYTES: usize = 2 << 20;
 
 /// `GET /repos/{owner}/{repo}/readme`, what we need of it.
 #[derive(Deserialize)]
 struct ReadmeFile {
+    /// the file in the repository
+    path: String,
     /// the address of the file in the API; it ends with `?ref=` and the branch
     url: String,
     /// `base64`, or `none` for a file over 1 MB, which comes without its text
@@ -359,11 +370,52 @@ fn parse_readme(body: &[u8]) -> Result<Readme, ProbeError> {
         .url
         .rsplit_once("?ref=")
         .map(|(_, branch)| percent_decode_str(branch).decode_utf8_lossy().into_owned())
-        .filter(|branch| !branch.is_empty() && !branch.contains('\0'));
+        .filter(|branch| is_storable(branch));
+    let place = branch
+        .filter(|_| is_storable(&file.path))
+        .map(|branch| ReadmePlace {
+            branch,
+            path: Some(file.path),
+        });
     Ok(Readme {
         text: String::from_utf8_lossy(&text).into_owned(),
-        branch,
+        place,
     })
+}
+
+/// PostgreSQL has no text with a NUL in it.
+fn is_storable(name: &str) -> bool {
+    !name.is_empty() && !name.contains('\0')
+}
+
+/// `GET /repos/{owner}/{repo}`, what we need of it.
+#[derive(Deserialize)]
+struct Repository {
+    default_branch: String,
+}
+
+/// Where a README would go in a repository without one. It is only for a link, so an unexpected answer is no error.
+fn parse_repository(body: &[u8]) -> Option<ReadmePlace> {
+    let repository: Repository = serde_json::from_slice(body).ok()?;
+    is_storable(&repository.default_branch).then_some(ReadmePlace {
+        branch: repository.default_branch,
+        path: None,
+    })
+}
+
+async fn read_body(mut response: reqwest::Response) -> Result<Vec<u8>, ProbeError> {
+    let mut body = Vec::new();
+    while let Some(chunk) = response
+        .chunk()
+        .await
+        .map_err(|error| ProbeError::Other(error.to_string()))?
+    {
+        body.extend_from_slice(&chunk);
+        if body.len() > ANSWER_MAX_BYTES {
+            return Err(ProbeError::Other("the answer is too big".to_owned()));
+        }
+    }
+    Ok(body)
 }
 
 /// A GitHub login is letters, digits and hyphens; anything else never reaches a URL.
@@ -432,7 +484,7 @@ impl ReadmeSource for HttpReadmeSource {
             let other = |error: reqwest::Error| ProbeError::Other(error.to_string());
 
             let readme_url = format!("https://api.github.com/repos/{login}/{login}/readme");
-            let mut response = self
+            let response = self
                 .get(&readme_url, "application/vnd.github+json")
                 .send()
                 .await
@@ -442,16 +494,7 @@ impl ReadmeSource for HttpReadmeSource {
             }
             match response.status() {
                 status if status.is_success() => {
-                    let mut body = Vec::new();
-                    while let Some(chunk) = response.chunk().await.map_err(other)? {
-                        body.extend_from_slice(&chunk);
-                        if body.len() > README_ANSWER_MAX_BYTES {
-                            return Err(ProbeError::Other(
-                                "readme: the answer is too big".to_owned(),
-                            ));
-                        }
-                    }
-                    parse_readme(&body).map(ProfileReadme::Text)
+                    parse_readme(&read_body(response).await?).map(ProfileReadme::Text)
                 }
                 reqwest::StatusCode::NOT_FOUND => {
                     // no README, or no repository: ask the repository itself
@@ -465,7 +508,9 @@ impl ReadmeSource for HttpReadmeSource {
                         return Err(error);
                     }
                     match repo.status() {
-                        status if status.is_success() => Ok(ProfileReadme::NoReadme),
+                        status if status.is_success() => Ok(ProfileReadme::NoReadme(
+                            parse_repository(&read_body(repo).await?),
+                        )),
                         reqwest::StatusCode::NOT_FOUND => Ok(ProfileReadme::RepoMissing),
                         status => Err(ProbeError::Other(format!("repository: HTTP {status}"))),
                     }
@@ -517,10 +562,10 @@ mod tests {
     }
 
     #[test]
-    fn the_readme_comes_with_its_branch() {
+    fn the_readme_comes_with_its_branch_and_its_file() {
         let answer = |url: &str, encoding: &str, content: &str| {
             let json = serde_json::json!({
-                "name": "README.md", "url": url, "encoding": encoding, "content": content,
+                "path": "docs/readme.md", "url": url, "encoding": encoding, "content": content,
             });
             parse_readme(json.to_string().as_bytes())
         };
@@ -530,16 +575,22 @@ mod tests {
         // base64 comes in lines
         let readme = answer(&url("master"), "base64", "IyBo\naQ==\n").unwrap();
         assert_eq!(readme.text, "# hi");
-        assert_eq!(readme.branch.as_deref(), Some("master"));
+        let place = |branch: &str| {
+            Some(ReadmePlace {
+                branch: branch.to_owned(),
+                path: Some("docs/readme.md".to_owned()),
+            })
+        };
+        assert_eq!(readme.place, place("master"));
         for (encoded, branch) in [
             ("my%2Fmain", "my/main"),
             ("my/main", "my/main"),
             ("a%23b", "a#b"),
         ] {
             let readme = answer(&url(encoded), "base64", "").unwrap();
-            assert_eq!(readme.branch.as_deref(), Some(branch));
+            assert_eq!(readme.place, place(branch));
         }
-        // the branch is only for a link: without it the README still counts
+        // the place is only for a link: without it the README still counts
         for unknown in [url(""), url("a%00"), "https://api.github.com/x".to_owned()] {
             assert_eq!(answer(&unknown, "base64", "aGk=").unwrap(), "hi".into());
         }
@@ -547,6 +598,25 @@ mod tests {
         assert!(answer(&url("main"), "none", "").is_err());
         assert!(answer(&url("main"), "base64", "%%%").is_err());
         assert!(parse_readme(b"# hi").is_err());
+    }
+
+    #[test]
+    fn a_repository_without_a_readme_says_where_a_new_one_goes() {
+        assert_eq!(
+            parse_repository(br#"{"name": "a", "default_branch": "master"}"#),
+            Some(ReadmePlace {
+                branch: "master".to_owned(),
+                path: None
+            })
+        );
+        for odd in [
+            &b"{}"[..],
+            b"# hi",
+            br#"{"default_branch": ""}"#,
+            br#"{"default_branch": "a\u0000"}"#,
+        ] {
+            assert_eq!(parse_repository(odd), None);
+        }
     }
 
     #[test]

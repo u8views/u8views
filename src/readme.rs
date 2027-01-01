@@ -10,6 +10,7 @@ use time::OffsetDateTime;
 use crate::clock::Clock;
 use crate::db::readme_check::{self, CounterState, Due, Finding, RepoState};
 use crate::github::{ProbeError, ProfileReadme, ReadmeSource};
+use crate::guide::REFRESH_AFTER;
 use crate::provider::GitProvider;
 
 /// How often a README with the counter is read again, and one without it (a person may add it any minute), and after a failure.
@@ -59,14 +60,14 @@ pub fn interpret<'a>(
 ) -> Finding<'a> {
     let (repo, counter_found) = match answer {
         ProfileReadme::RepoMissing => (RepoState::Missing, false),
-        ProfileReadme::NoReadme => (RepoState::Exists, false),
+        ProfileReadme::NoReadme(_) => (RepoState::Exists, false),
         ProfileReadme::Text(readme) => (RepoState::Exists, has_counter(&readme.text, markers)),
     };
     Finding {
         repo,
         counter: next_counter_state(previous, counter_found),
         counter_found,
-        branch: answer.branch(),
+        place: answer.place(),
     }
 }
 
@@ -85,9 +86,13 @@ fn after(now: OffsetDateTime, delay: Duration) -> OffsetDateTime {
     now + time::Duration::try_from(delay).unwrap_or(time::Duration::HOUR)
 }
 
-/// Looks at one profile now (at sign-in, or when the user comes back to the page) and stores the answer. `Ok(false)`: GitHub
-/// gave no answer (limit, network); only the time of the attempt is stored (so the pages do not ask again at once), the
-/// worker will try again.
+fn before(now: OffsetDateTime, delay: Duration) -> OffsetDateTime {
+    now - time::Duration::try_from(delay).unwrap_or(time::Duration::MINUTE)
+}
+
+/// Looks at one profile now (at sign-in, or when the user comes back to the page) and stores the answer. `Ok(false)`: nothing new,
+/// because GitHub gave no answer (limit, network; the worker will try again), or because somebody has looked within `REFRESH_AFTER`
+/// or is looking right now. The attempt is stored before GitHub is asked, so parallel requests of one person ask it once.
 pub async fn check_profile(
     pool: &PgPool,
     clock: &Clock,
@@ -97,13 +102,16 @@ pub async fn check_profile(
     username: &str,
     previous: CounterState,
 ) -> Result<bool, sqlx::Error> {
+    let started = clock.now();
+    if !readme_check::claim(pool, profile_id, started, before(started, REFRESH_AFTER)).await? {
+        return Ok(false);
+    }
     // a person is waiting: do not hold the page for longer than this
     let answer = tokio::time::timeout(LIVE_CHECK_TIMEOUT, source.fetch(username)).await;
-    let now = clock.now();
     let Ok(Ok(answer)) = answer else {
-        readme_check::attempted(pool, profile_id, now).await?;
         return Ok(false);
     };
+    let now = clock.now();
     let finding = interpret(&answer, previous, markers);
     readme_check::record(
         pool,
@@ -223,7 +231,7 @@ pub async fn run(pool: PgPool, clock: Clock, source: Arc<dyn ReadmeSource>, mark
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::github::Readme;
+    use crate::github::{Readme, ReadmePlace};
 
     fn markers_of(host: &str) -> Vec<String> {
         markers(host)
@@ -277,12 +285,16 @@ mod tests {
             repo,
             counter,
             counter_found,
-            branch: None,
+            place: None,
+        };
+        let master = ReadmePlace {
+            branch: "master".to_owned(),
+            path: Some("README.md".to_owned()),
         };
         let with = ProfileReadme::Text("https://u8views.com/api/v1/x".into());
         let without = ProfileReadme::Text(Readme {
             text: "hi".to_owned(),
-            branch: Some("master".to_owned()),
+            place: Some(master.clone()),
         });
         assert_eq!(
             interpret(&with, CounterState::Unknown, &markers),
@@ -291,12 +303,16 @@ mod tests {
         assert_eq!(
             interpret(&without, CounterState::Present, &markers),
             Finding {
-                branch: Some("master"),
+                place: Some(&master),
                 ..finding(RepoState::Exists, CounterState::Removed, false)
             }
         );
         assert_eq!(
-            interpret(&ProfileReadme::NoReadme, CounterState::Unknown, &markers),
+            interpret(
+                &ProfileReadme::NoReadme(None),
+                CounterState::Unknown,
+                &markers
+            ),
             finding(RepoState::Exists, CounterState::Absent, false)
         );
         // a repository that was deleted after the counter was seen: the counter is gone too

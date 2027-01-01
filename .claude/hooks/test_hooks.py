@@ -41,7 +41,8 @@ class GuardBashTests(unittest.TestCase):
             self.blocked(c)
 
     def test_server_and_role_recipes_are_blocked(self):
-        for c in ["just ship-restart", "just ship-up", "just db-app-role", "just FOO=1 ship-up", "just ssh", "just docker-upgrade", "just env-init-prod"]:
+        for c in ["just ship-restart", "just ship-up", "just db-app-role", "just FOO=1 ship-up", "just ssh", "just docker-upgrade", "just env-init-prod",
+                  "just generate-production-environment-file", "U8VIEWS_SITE_HOST=x just generate-production-environment-file"]:
             self.blocked(c)
 
     def test_every_ansible_module_recipe_is_blocked(self):

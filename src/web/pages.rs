@@ -427,8 +427,8 @@ pub(crate) async fn guide_view(state: &AppState, session: Option<&ProfileSummary
         Some(facts) => guide::stage(Some(facts)),
         None => Stage::Checking,
     };
-    let branch = facts.as_ref().and_then(|facts| facts.branch.as_deref());
-    guide::view(stage, &me.username, branch)
+    let place = facts.as_ref().and_then(|facts| facts.place.as_ref());
+    guide::view(stage, &me.username, place)
 }
 
 const HISTORY_LIMIT: i64 = 32;

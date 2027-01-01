@@ -292,6 +292,8 @@ pub const GUIDE_CREATE_REPOSITORY: &str = "Create repository";
 pub const GUIDE_STEP3_TITLE: &str = "Copy a badge code from your profile page";
 pub const GUIDE_STEP4_TITLE: &str = "Add a badge to GitHub profile";
 pub const GUIDE_STEP4_EDIT_LINK: &str = "Go to edit the README.md file";
+/// The same link when the repository has no README.
+pub const GUIDE_STEP4_CREATE_LINK: &str = "Go to create the README.md file";
 pub const GUIDE_NAV_OVERVIEW: &str = "Overview";
 pub const GUIDE_NAV_REPOSITORIES: &str = "Repositories";
 pub const GUIDE_NAV_PROJECTS: &str = "Projects";
@@ -486,7 +488,7 @@ pub const FAQ: &[FaqItem] = &[
 pub const PRIVACY_TITLE: &str = "Privacy: u8views";
 pub const PRIVACY_HEADING: &str = "Privacy";
 pub const PRIVACY_DESCRIPTION: &str = "What u8views stores about you (your public GitHub ID and username and your view counts), what it does not, and how to delete it.";
-pub const PRIVACY_UPDATED: &str = "Last updated: January 1, 2027";
+pub const PRIVACY_UPDATED: &str = "Last updated: January 2, 2027";
 pub const PRIVACY_CONTACT_HEADING: &str = "Questions";
 pub const PRIVACY_CONTACT_TEXT: &str = "Questions or requests about your data: write to us. We use your email address only to answer you.";
 pub const PRIVACY_EMAIL: &str = "privacy@u8views.com";
@@ -510,7 +512,7 @@ pub const PRIVACY: &[(&str, &[&str])] = &[
     (
         "Your public README",
         &[
-            "To show you the next step, we read your public profile repository (username/username) and its README.md. We remember whether the repository exists, the name of its main branch, whether the badge is in the README, and when we looked. We read only what anyone can read.",
+            "To show you the next step, we read your public profile repository (username/username) and its README.md. We remember whether the repository exists, the names of its main branch and of the README file, whether the badge is in the README, and when we looked. We read only what anyone can read.",
             "If we open a pull request in your profile repository, we remember its number, its state (open, merged or closed) and the dates.",
         ],
     ),

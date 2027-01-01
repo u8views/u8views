@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n        SELECT c.repo_state AS \"repo_state: RepoState\", c.counter_state AS \"counter_state: CounterState\",\n               v.total_views AS total_views, c.checked_at AS checked_at, c.attempted_at AS attempted_at,\n               c.readme_branch AS readme_branch\n        FROM profile_readme_checks AS c\n            INNER JOIN profile_view_counters AS v ON v.profile_id = c.profile_id\n        WHERE c.profile_id = $1\n        ",
+  "query": "\n        SELECT c.repo_state AS \"repo_state: RepoState\", c.counter_state AS \"counter_state: CounterState\",\n               v.total_views AS total_views, c.checked_at AS checked_at, c.attempted_at AS attempted_at,\n               c.readme_branch AS readme_branch, c.readme_path AS readme_path\n        FROM profile_readme_checks AS c\n            INNER JOIN profile_view_counters AS v ON v.profile_id = c.profile_id\n        WHERE c.profile_id = $1\n        ",
   "describe": {
     "columns": [
       {
@@ -91,6 +91,17 @@
             "name": "readme_branch"
           }
         }
+      },
+      {
+        "ordinal": 6,
+        "name": "readme_path",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "profile_readme_checks",
+            "name": "readme_path"
+          }
+        }
       }
     ],
     "parameters": {
@@ -104,8 +115,9 @@
       false,
       true,
       true,
+      true,
       true
     ]
   },
-  "hash": "03fa0573b757d627ca381672a29d740d2da459f4bd56786ce0398dcc30d6a071"
+  "hash": "a857199615a59fb653cdadb2c63f4051edb4c63bf006f523a46e3ae4bff2cb93"
 }

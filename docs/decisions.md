@@ -47,11 +47,12 @@ How it is deployed: [deploy.md](deploy.md).
 worker (`src/readme.rs`) reads the public README and looks for `//{SITE_HOST}/api/v1/`.
 
 - Again after a day when the counter is there, after 6 hours when it is not, after an hour when the check failed. Also at sign-in and when
-  the person comes back to the page, at most once a minute. Profiles that wait for erasure are not checked.
+  the person comes back to the page, at most once a minute: the attempt is stored before GitHub is asked, so parallel requests ask once. Profiles that wait for erasure are not checked.
 - `GITHUB_API_TOKEN` has no permissions and only raises the API limit: without it there are 60 requests an hour. An expired token (401) stops
   the checks for an hour with an error in the log: replace it and restart.
-- The same answer names the default branch (`readme_branch`): GitHub's editor needs it in the address (`edit/HEAD` is a 404, and on
-  `blob/HEAD` the file cannot be edited). While it is not known the guide links to `main`.
+- The same answer names the default branch (`readme_branch`) and the file (`readme_path`): GitHub's editor needs both in the address
+  (`edit/HEAD` is a 404, on `blob/HEAD` the file cannot be edited, and `readme.md` is not `README.md`). A branch without a file means that there
+  is no README: the guide links to GitHub's form for a new file. While nothing is known it links to `README.md` on `main`.
 - A README over 1 MB comes without its text: that is a failed check, not a README without the counter.
 - The guide (`src/guide.rs`, the pure function `stage`): the server marks the steps that are done. Counted views weigh more than the README
   check. Once the counter works the steps are folded; what the person chose is kept in `localStorage`.

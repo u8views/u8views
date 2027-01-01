@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        UPDATE profile_view_counters AS c\n        SET windows_hour = $2,\n            hour_views   = s.hour_views,\n            day_views    = s.day_views,\n            week_views   = s.week_views,\n            month_views  = s.month_views\n        FROM UNNEST($1::BIGINT[]) AS l (profile_id)\n            INNER JOIN LATERAL (SELECT COALESCE(SUM(h.views) FILTER (WHERE h.hour >= $2), 0)::BIGINT AS hour_views,\n                                       COALESCE(SUM(h.views) FILTER (WHERE h.hour >= $3), 0)::BIGINT AS day_views,\n                                       COALESCE(SUM(h.views) FILTER (WHERE h.hour >= $4), 0)::BIGINT AS week_views,\n                                       COALESCE(SUM(h.views), 0)::BIGINT                             AS month_views\n                                FROM profile_hourly_views AS h\n                                WHERE h.profile_id = l.profile_id\n                                  AND h.hour >= $5) AS s ON TRUE\n        WHERE c.profile_id = l.profile_id\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8Array",
+        "Timestamptz",
+        "Timestamptz",
+        "Timestamptz",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "79f3b098cb3bc336797a734b28461ba6fe20d36ef54fdc010a38fd944262daa7"
+}
