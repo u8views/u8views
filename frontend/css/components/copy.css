@@ -1,5 +1,6 @@
 /* Copy block: a title, a snippet to copy and the copy button (frontend/js/guide.js finds .js-copy-code-button, .js-code-for-copy,
-   .js-copy-code-check and .js-copy-code-done). After a click the script adds .is-copied to the button for two seconds and swaps the icons. */
+   .js-copy-code-check and .js-copy-code-done). When the browser has copied, the script adds .is-copied to the button for two seconds and
+   swaps the icons. */
 .c-copy {
   display: flex;
   flex-direction: column;

@@ -36,7 +36,7 @@
   --color-bg-hover: #f3f5f8;
   --color-text: #020111;
   --color-text-muted: #575d65;
-  --color-text-subtle: #7c7b88;
+  --color-text-subtle: #6b6a77;
   --color-text-on-action: #ffffff;
   --color-border: #dddce4;
   --color-scrollbar: #b8b6e2;
@@ -57,7 +57,7 @@
   /* The views counter (a black label and a blue value, as on the badge image) */
   --color-counter-label-bg: #000000;
   --color-counter-label-text: #ffffff;
-  --color-counter-value-bg: #6d96ff;
+  --color-counter-value-bg: #3d6be5;
   --color-counter-border: #e4eaf1;
   /* Chart */
   --color-chart-fill: #a0acff;
@@ -2238,7 +2238,8 @@ textarea.c-input {
 
 /* components/copy.css */
 /* Copy block: a title, a snippet to copy and the copy button (frontend/js/guide.js finds .js-copy-code-button, .js-code-for-copy,
-   .js-copy-code-check and .js-copy-code-done). After a click the script adds .is-copied to the button for two seconds and swaps the icons. */
+   .js-copy-code-check and .js-copy-code-done). When the browser has copied, the script adds .is-copied to the button for two seconds and
+   swaps the icons. */
 .c-copy {
   display: flex;
   flex-direction: column;

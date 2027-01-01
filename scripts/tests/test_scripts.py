@@ -1,11 +1,13 @@
 """Tests of the scripts that stand between the owner and a wrong deploy or a lost database: `just scripts-test`."""
 
+import re
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 
 SCRIPTS = Path(__file__).resolve().parent.parent
+ROOT = SCRIPTS.parent
 COMPLETE = "SELECT 1;\n--\n-- PostgreSQL database dump complete\n--\n\n\\unrestrict abc\n\n"
 
 
@@ -77,6 +79,74 @@ class ShipTarget(Scratch):
         for target in ("production", "staging"):
             result = self.check(target)
             self.assertNotIn("do-not-print", result.stdout + result.stderr)
+
+
+class CargoCredentials(unittest.TestCase):
+    """Cargo runs code of the dependencies: no command of it may see the credentials of the container."""
+
+    justfile = (ROOT / "justfile").read_text()
+
+    def variable(self, name):
+        return re.search(rf'^{name} := (.*)$', self.justfile, re.MULTILINE).group(1)
+
+    def test_every_secret_of_the_container_is_unset(self):
+        compose = (ROOT / "docker-compose.yml").read_text()
+        secrets = set(re.findall(r"^ +(\w*(?:SECRET|TOKEN|GITHUB\w*KEY)\w*):", compose, re.MULTILINE))
+        self.assertIn("GITHUB_CLIENT_SECRET", secrets)
+        prepare = (SCRIPTS / "sqlx-prepare.sh").read_text()
+        unset = re.search(r"unset ([A-Z_ ]+)", prepare).group(1).split()
+        for name in secrets:
+            self.assertIn(f"-u {name}", self.variable("scrub_github"))
+            self.assertIn(name, unset)
+        self.assertTrue(self.variable("scrub").startswith("scrub_github + "))
+
+    def test_every_cargo_command_runs_without_them(self):
+        commands = [
+            line
+            for line in self.justfile.splitlines()
+            if re.search(r"\bcargo (build|check|clippy|fmt|test|deny|update|run|sqlx)\b", line)
+            and re.search(r"\bapp\b", line)
+            and not line.lstrip().startswith("#")
+        ]
+        self.assertGreater(len(commands), 8)
+        for line in commands:
+            with self.subTest(line=line):
+                self.assertRegex(line, r"\bscrub(_github)?\b")
+
+
+def contrast(one, other):
+    """The contrast ratio of two #rrggbb colors (WCAG 2)."""
+
+    def luminance(color):
+        channels = [int(color[i : i + 2], 16) / 255 for i in (1, 3, 5)]
+        linear = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
+        return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+
+    dark, light = sorted([luminance(one), luminance(other)])
+    return (light + 0.05) / (dark + 0.05)
+
+
+class Contrast(unittest.TestCase):
+    def test_text_is_readable_in_both_themes(self):
+        """docs/design-system.md, principle 4: at least 4.5:1 (WCAG AA) for text."""
+        css = (ROOT / "frontend/css/themes.css").read_text()
+        light = dict(re.findall(r"(--color-[\w-]+): (#[0-9a-f]{6});", css.split("@media", 1)[0]))
+        dark = light | dict(re.findall(r"(--color-[\w-]+): (#[0-9a-f]{6});", css.split("@media", 1)[1]))
+        for name, theme in [("light", light), ("dark", dark)]:
+            for text in ["text", "text-muted", "text-subtle"]:
+                for background in ["bg-page", "bg-surface", "bg-inset", "bg-hover"]:
+                    with self.subTest(theme=name, text=text, background=background):
+                        ratio = contrast(theme[f"--color-{text}"], theme[f"--color-{background}"])
+                        self.assertGreaterEqual(ratio, 4.5)
+
+    def test_the_number_of_a_counter_is_readable_and_looks_the_same_in_the_badge(self):
+        css = (ROOT / "frontend/css/themes.css").read_text()
+        colors = dict(re.findall(r"(--color-counter-[\w-]+): (#[0-9a-f]{6});", css))
+        value = colors["--color-counter-value-bg"]
+        self.assertGreaterEqual(contrast(colors["--color-counter-label-text"], value), 4.5)
+        for source in ["src/badge.rs", "templates/badge/all.svg", "templates/badge/single.svg"]:
+            with self.subTest(source=source):
+                self.assertIn(f'"{value.upper()}"', (ROOT / source).read_text())
 
 
 class Restore(Scratch):

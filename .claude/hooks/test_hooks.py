@@ -1,4 +1,5 @@
 import importlib.util
+import json
 import pathlib
 import unittest
 
@@ -67,6 +68,22 @@ class GuardSecretsTests(unittest.TestCase):
     def test_normal_paths(self):
         for p in ["env.example", "src/main.rs", "docs/decisions.md", "Cargo.toml", ".github/workflows/ci.yml"]:
             self.assertIsNone(secrets.violation("Read", {"file_path": p}), p)
+
+    def test_secrets_are_not_changed_either(self):
+        for tool in ["Edit", "Write"]:
+            for p in [".env", ".production.env", "secrets/app.txt", "certs/site.pem", "site.key"]:
+                self.assertIsNotNone(secrets.violation(tool, {"file_path": p}), (tool, p))
+            self.assertIsNone(secrets.violation(tool, {"file_path": "src/main.rs"}), tool)
+        self.assertIsNotNone(secrets.violation("NotebookEdit", {"notebook_path": "secrets/a.ipynb"}))
+
+    def test_the_hook_runs_for_every_tool_it_knows(self):
+        settings = json.loads(pathlib.Path(__file__).parent.with_name("settings.json").read_text())
+        [matcher] = [
+            entry["matcher"]
+            for entry in settings["hooks"]["PreToolUse"]
+            if "guard-secrets.py" in entry["hooks"][0]["command"]
+        ]
+        self.assertEqual(set(matcher.split("|")), {"Read", "Edit", "Write", "NotebookEdit", "Grep", "Glob", "Bash"})
 
     def test_bash_arguments(self):
         self.assertIsNotNone(secrets.violation("Bash", {"command": "cat .env"}))

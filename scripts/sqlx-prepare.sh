@@ -17,8 +17,9 @@ for file in migrations/*.sql; do
     psql_admin -d "$db" < "$file"
 done
 
-# DATABASE_URL of the container points at the real database; the same URL with the scratch database name
-scratch='export DATABASE_URL="${DATABASE_URL%/*}/'$db'"; export SQLX_OFFLINE=false'
+# DATABASE_URL of the container points at the real database; the same URL with the scratch database name. Cargo runs build scripts of
+# dependencies: the GitHub credentials are not for them (`scrub_github` in the justfile)
+scratch='export DATABASE_URL="${DATABASE_URL%/*}/'$db'"; export SQLX_OFFLINE=false; unset GITHUB_CLIENT_SECRET GITHUB_API_TOKEN'
 case "$mode" in
     prepare)
         $compose exec -T app sh -c "$scratch; rm -f .sqlx/query-*.json && touch src/lib.rs && SQLX_OFFLINE_DIR=/workspace/.sqlx cargo check --all-targets"

@@ -339,7 +339,7 @@
 
     <section class="c-section" id="copy">
       <h2 class="c-section__title">Copy block</h2>
-      <p class="sg-note">The script <code>frontend/js/guide.js</code> finds the <code>js-</code> classes; after a click the button gets <code>is-copied</code> for two seconds.</p>
+      <p class="sg-note">The script <code>frontend/js/guide.js</code> finds the <code>js-</code> classes; once the browser has copied, the button gets <code>is-copied</code> for two seconds.</p>
       <div class="c-copy">
         <h3 class="c-copy__title">Markdown</h3>
         <div class="c-copy__box">
@@ -410,7 +410,7 @@
         <div class="c-guide__header">
           <div class="c-guide__bar">
             <h3 class="c-guide__title">Follow these steps to get started:</h3>
-            <button type="button" class="c-guide__toggle"><img src="{{ crate::web::pages::asset_url("img/icons/chevron-down.svg") }}" width="15" height="10" alt="" class="c-guide__arrow is-open"></button>
+            <button type="button" class="c-guide__toggle" aria-label="{{ text::GUIDE_TOGGLE }}" aria-expanded="false"><img src="{{ crate::web::pages::asset_url("img/icons/chevron-down.svg") }}" width="15" height="10" alt="" class="c-guide__arrow is-open"></button>
           </div>
         </div>
         <ol class="c-guide__steps">

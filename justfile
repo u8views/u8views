@@ -126,10 +126,13 @@ compose := if environment == "development" {
     "docker compose -f docker-compose.yml" + (if path_exists(".shipped") == "true" { " -f docker-compose.shipped.yml" } else { "" }) + " --env-file " + env_file + " --profile runtime"
 }
 
-# cargo in the container, and the same with the database credentials unset: build commands (check, clippy, build, deny) run `env -u ...`,
-# so build scripts and proc-macros of dependencies do not see them (queries are checked against .sqlx, not a live database).
+# cargo in the container, and the same with the credentials unset, so build scripts and proc-macros of dependencies do not find them in
+# their environment: every cargo command runs with `scrub` (queries are checked against .sqlx, not a live database); only the tests, which
+# need the database, run with `scrub_github`. The container itself still has the variables (the service runs in it): this is a guard
+# against a careless dependency, not a sandbox. scripts/tests checks that no secret and no cargo command is forgotten.
 app := compose + " exec -T app"
-scrub := "env -u DATABASE_URL -u DATABASE_APP_URL -u POSTGRES_APP_PASSWORD"
+scrub_github := "env -u GITHUB_CLIENT_SECRET -u GITHUB_API_TOKEN"
+scrub := scrub_github + " -u DATABASE_URL -u DATABASE_APP_URL -u POSTGRES_APP_PASSWORD"
 
 # The server for the recipes run from the laptop. The host: U8VIEWS_NEW_HOST (the same variable the Ansible inventory reads), default u8views.com
 server := env("U8VIEWS_SERVER", "deploy@" + env("U8VIEWS_NEW_HOST", "u8views.com"))
@@ -321,10 +324,10 @@ clippy: app-up
     {{app}} {{scrub}} cargo clippy -j {{cargo_jobs}} --all-targets -- -D warnings
 
 # cargo test with any arguments: just test; just test windows::; just test -- --nocapture. Needs the database (#[sqlx::test] creates a
-# scratch database per test), so it runs with the credentials of the container, not scrubbed.
+# scratch database per test), so only the GitHub credentials are unset.
 [group('3 develop · local')]
 test *args: app-up
-    {{app}} cargo test -j {{cargo_jobs}} {{args}}
+    {{app}} {{scrub_github}} cargo test -j {{cargo_jobs}} {{args}}
 
 # Tests of the Claude Code hooks (.claude/hooks): plain Python, no dependencies, runs on the host.
 [group('3 develop · local')]

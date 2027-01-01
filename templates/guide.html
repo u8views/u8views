@@ -141,7 +141,7 @@
     <div class="c-guide__header">
         <div class="c-guide__bar">
             <h2 class="c-guide__title">{{ text::GUIDE_TITLE }}</h2>
-            <button type="button" class="c-guide__toggle js-guide-toggle-button" aria-label="{{ text::GUIDE_TOGGLE }}">
+            <button type="button" class="c-guide__toggle js-guide-toggle-button" aria-label="{{ text::GUIDE_TOGGLE }}" aria-expanded="{% if guide.collapsed %}false{% else %}true{% endif %}">
                 <img src="{{ crate::web::pages::asset_url("img/icons/chevron-down.svg") }}" width="15" height="10" alt="" class="c-guide__arrow js-guide-visibility-state{% if guide.collapsed %} is-open{% endif %}">
             </button>
         </div>

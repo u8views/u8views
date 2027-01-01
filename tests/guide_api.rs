@@ -223,6 +223,7 @@ async fn views_show_a_working_counter_and_the_steps_are_done(pool: PgPool) {
     assert!(!body.contains("Your counter works"));
     assert!(body.contains("c-guide__step is-done"));
     assert!(body.contains("js-guide is-hidden\" data-collapsed"));
+    assert!(body.contains("aria-expanded=\"false\""));
 }
 
 #[sqlx::test]
@@ -230,6 +231,7 @@ async fn the_steps_stay_open_until_something_is_counted(pool: PgPool) {
     let site = Site::new(pool, ProfileReadme::Text(BADGE.into()));
     let (_, sid) = site.user("alice").await;
     let (_, _, body) = site.page("/", Some(&sid)).await;
+    assert!(body.contains("aria-expanded=\"true\""));
     assert!(body.contains("js-guide\">"));
     assert!(!body.contains("data-collapsed"));
 }

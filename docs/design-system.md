@@ -35,11 +35,12 @@ The files: `frontend/css/themes.css` (the palette and the themes), `frontend/css
 | `--color-bg-hover` | hover of a row or a light button | `#f3f5f8` / `#22222e` |
 | `--color-text` | main text | `#020111` / `#ececf3` |
 | `--color-text-muted` | secondary text, labels | `#575d65` / `#a3a8b3` |
-| `--color-text-subtle` | the faintest text (subtitles of sections) | `#7c7b88` / `#9a9fae` |
+| `--color-text-subtle` | the faintest text (subtitles of sections) | `#6b6a77` / `#9a9fae` |
 | `--color-text-on-action` | text on `--color-action` and `-solid` | `#ffffff` |
 | `--color-border` | border, divider | `#dddce4` / `#2b2b38` |
 | `--color-accent` | links, the active item, accent | `#0057ff` / `#8da0ff` |
-| `--color-accent-soft` | light accent (the fill of the counter badge) | `#6d96ff` |
+| `--color-accent-soft` | light accent, the blue of the logo | `#6d96ff` |
+| `--color-counter-value-bg` | the fill behind the number of a counter, on the site and in the badge: darker than the logo, so that white text is readable (4.7:1) | `#3d6be5` |
 | `--color-action`, `-hover`, `-active` | the black main button | `#13161b`, `#242b33`, `#0b0d10` |
 | `--color-focus` | focus ring | as `--color-accent` |
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PreToolUse hook for Read|Grep|Glob|Bash: blocks access to files that hold secrets.
+"""PreToolUse hook for Read|Edit|Write|NotebookEdit|Grep|Glob|Bash: blocks reading and changing files that hold secrets.
 
 Secret-looking paths: `.env`, `.env.*` and `.production.env` (made by `just generate-production-environment-file`), anything under `secrets/`, private keys (`*.pem`, `*.key`,
 `id_rsa*`, `id_ed25519*`), GitHub App key files, `.netrc`, `.pgpass`. `env.example` is allowed.
@@ -51,8 +51,10 @@ def strip_heredocs(command):
 
 
 def candidate_paths(tool, tool_input):
-    if tool == "Read":
+    if tool in ("Read", "Edit", "Write"):
         yield tool_input.get("file_path", "")
+    elif tool == "NotebookEdit":
+        yield tool_input.get("notebook_path", "")
     elif tool in ("Grep", "Glob"):
         yield tool_input.get("path", "") or ""
         yield tool_input.get("glob", "") or ""

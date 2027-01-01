@@ -23,6 +23,7 @@
     var apply = function () {
       guide.classList.toggle("is-hidden", hidden);
       state.classList.toggle("is-open", hidden);
+      toggleButton.setAttribute("aria-expanded", String(!hidden));
     };
     apply();
     toggleButton.addEventListener("click", function () {
@@ -41,16 +42,21 @@
       var check = button.querySelector(".js-copy-code-check");
       var done = button.querySelector(".js-copy-code-done");
       var code = button.parentElement.querySelector(".js-code-for-copy");
-      if (!check || !done || !code) {
+      // no clipboard (an old browser, a page without HTTPS): the code can still be selected by hand
+      if (!check || !done || !code || !navigator.clipboard) {
         return;
       }
-      button.classList.add("is-copied");
-      navigator.clipboard.writeText(code.innerText.trim()).catch(function () {
-        // clipboard not allowed: nothing to do
-      });
-      setTimeout(function () {
-        button.classList.remove("is-copied");
-      }, 2000);
+      navigator.clipboard.writeText(code.innerText.trim()).then(
+        function () {
+          button.classList.add("is-copied");
+          setTimeout(function () {
+            button.classList.remove("is-copied");
+          }, 2000);
+        },
+        function () {
+          // the browser refused: the check mark would be a lie
+        },
+      );
     });
   });
 })();

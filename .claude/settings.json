@@ -57,6 +57,12 @@
       "Write(./.env*)",
       "Edit(./.production.env)",
       "Write(./.production.env)",
+      "Edit(./secrets/**)",
+      "Write(./secrets/**)",
+      "Edit(**/*.pem)",
+      "Write(**/*.pem)",
+      "Edit(**/*.key)",
+      "Write(**/*.key)",
       "Read(~/.ssh/**)",
       "Edit(~/.ssh/**)",
       "Write(~/.ssh/**)",
@@ -73,7 +79,7 @@
         ]
       },
       {
-        "matcher": "Read|Grep|Glob|Bash",
+        "matcher": "Read|Edit|Write|NotebookEdit|Grep|Glob|Bash",
         "hooks": [
           { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-secrets.py\"" }
         ]
