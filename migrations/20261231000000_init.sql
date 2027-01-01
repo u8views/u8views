@@ -107,14 +107,16 @@ CREATE TABLE profile_readme_checks
 (
     profile_id    BIGINT               NOT NULL PRIMARY KEY REFERENCES profiles (id) ON DELETE CASCADE,
     repo_state    PROFILE_REPO_STATE   NOT NULL,
-    -- the default branch; NULL: not known, or no README
+    -- the default branch; NULL: not known
     readme_branch TEXT                 NULL,
+    -- the file: README.md, readme.md, .github/README.md; NULL with a known branch: there is no README
+    readme_path   TEXT                 NULL,
     counter_state README_COUNTER_STATE NOT NULL,
     first_seen_at TIMESTAMPTZ          NULL,
     last_seen_at  TIMESTAMPTZ          NULL,
     -- the last answer of GitHub
     checked_at    TIMESTAMPTZ          NULL,
-    -- the last attempt without an answer while a person was waiting: the next page does not ask again at once
+    -- the last look while a person was waiting, answered or not: the next page does not ask GitHub again at once
     attempted_at  TIMESTAMPTZ          NULL,
     next_check_at TIMESTAMPTZ          NOT NULL
 );
