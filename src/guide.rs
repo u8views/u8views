@@ -3,6 +3,7 @@
 
 use std::time::Duration;
 
+use percent_encoding::{AsciiSet, CONTROLS, utf8_percent_encode};
 use time::OffsetDateTime;
 
 use crate::db::readme_check::{CounterState, RepoState};
@@ -27,7 +28,7 @@ pub enum Stage {
 /// What the check and the counters say about one profile.
 pub use crate::db::readme_check::Status as Facts;
 
-pub fn stage(facts: Option<Facts>) -> Stage {
+pub fn stage(facts: Option<&Facts>) -> Stage {
     let Some(facts) = facts else {
         return Stage::SignedOut;
     };
@@ -55,7 +56,7 @@ pub const REFRESH_AFTER: Duration = Duration::from_secs(60);
 /// something, and only when the last look (answered or not) is older than `REFRESH_AFTER`.
 pub fn needs_refresh(facts: &Facts, now: OffsetDateTime) -> bool {
     let waiting = matches!(
-        stage(Some(*facts)),
+        stage(Some(facts)),
         Stage::Checking | Stage::NoRepo | Stage::NoCounter | Stage::Removed
     );
     waiting
@@ -86,6 +87,8 @@ pub struct GuideView {
     pub full: bool,
     /// GitHub's "new repository" form with the owner, the name and the visibility filled in (a link cannot tick the README box)
     pub create_repo_url: String,
+    /// GitHub's editor of the README
+    pub edit_readme_url: String,
 }
 
 impl GuideView {
@@ -130,12 +133,31 @@ fn fill(template: &str, username: &str) -> String {
     template.replace("{username}", username)
 }
 
+/// The branch of a new repository on GitHub: the best guess while the README has not been read.
+const USUAL_BRANCH: &str = "main";
+/// What a branch name may have and the path of a URL may not (`/` stays: GitHub reads `edit/my/branch/README.md`).
+const IN_A_PATH: &AsciiSet = &CONTROLS
+    .add(b' ')
+    .add(b'"')
+    .add(b'#')
+    .add(b'%')
+    .add(b'<')
+    .add(b'>')
+    .add(b'?')
+    .add(b'`')
+    .add(b'{')
+    .add(b'}');
+
 /// `username` is a login (letters, digits, hyphens), so it needs no escaping in the URLs below. The steps say what is left to do:
 /// there is no status banner (a removed badge or a failed look send the user back to the badge steps).
-pub fn view(stage: Stage, username: &str) -> GuideView {
+pub fn view(stage: Stage, username: &str, branch: Option<&str>) -> GuideView {
+    let branch = utf8_percent_encode(branch.unwrap_or(USUAL_BRANCH), IN_A_PATH);
     GuideView {
         create_repo_url: format!(
             "https://github.com/new?owner={username}&name={username}&visibility=public"
+        ),
+        edit_readme_url: format!(
+            "https://github.com/{username}/{username}/edit/{branch}/README.md"
         ),
         repo_done_title: fill(text::GUIDE_STEP2_DONE, username),
         checking: stage == Stage::Checking,
@@ -161,6 +183,7 @@ mod tests {
             total_views: views,
             checked_at: None,
             attempted_at: None,
+            branch: None,
         })
     }
 
@@ -169,18 +192,39 @@ mod tests {
         use CounterState as C;
         use RepoState as R;
         assert_eq!(stage(None), Stage::SignedOut);
-        assert_eq!(stage(facts(R::Unknown, C::Unknown, 0)), Stage::Checking);
-        assert_eq!(stage(facts(R::Missing, C::Absent, 0)), Stage::NoRepo);
-        assert_eq!(stage(facts(R::Exists, C::Absent, 0)), Stage::NoCounter);
         assert_eq!(
-            stage(facts(R::Exists, C::Present, 0)),
+            stage(facts(R::Unknown, C::Unknown, 0).as_ref()),
+            Stage::Checking
+        );
+        assert_eq!(
+            stage(facts(R::Missing, C::Absent, 0).as_ref()),
+            Stage::NoRepo
+        );
+        assert_eq!(
+            stage(facts(R::Exists, C::Absent, 0).as_ref()),
+            Stage::NoCounter
+        );
+        assert_eq!(
+            stage(facts(R::Exists, C::Present, 0).as_ref()),
             Stage::WaitingForViews
         );
-        assert_eq!(stage(facts(R::Exists, C::Present, 5)), Stage::Working);
-        assert_eq!(stage(facts(R::Exists, C::Removed, 5)), Stage::Removed);
+        assert_eq!(
+            stage(facts(R::Exists, C::Present, 5).as_ref()),
+            Stage::Working
+        );
+        assert_eq!(
+            stage(facts(R::Exists, C::Removed, 5).as_ref()),
+            Stage::Removed
+        );
         // views prove it works even if the check has not seen the badge
-        assert_eq!(stage(facts(R::Exists, C::Absent, 3)), Stage::Working);
-        assert_eq!(stage(facts(R::Unknown, C::Unknown, 3)), Stage::Working);
+        assert_eq!(
+            stage(facts(R::Exists, C::Absent, 3).as_ref()),
+            Stage::Working
+        );
+        assert_eq!(
+            stage(facts(R::Unknown, C::Unknown, 3).as_ref()),
+            Stage::Working
+        );
     }
 
     #[test]
@@ -205,13 +249,13 @@ mod tests {
 
     #[test]
     fn the_view_names_the_user_in_the_links() {
-        let view = super::view(Stage::NoRepo, "octocat");
+        let view = super::view(Stage::NoRepo, "octocat", None);
         assert_eq!(
             view.create_repo_url,
             "https://github.com/new?owner=octocat&name=octocat&visibility=public"
         );
         assert!(!view.repo_done && !view.badge_done && !view.working);
-        let working = super::view(Stage::Working, "octocat");
+        let working = super::view(Stage::Working, "octocat", None);
         assert!(working.repo_done && working.badge_done && working.working);
         assert!(working.collapsed);
         for open in [
@@ -221,12 +265,27 @@ mod tests {
             Stage::WaitingForViews,
             Stage::Removed,
         ] {
-            assert!(!super::view(open, "octocat").collapsed, "{open:?}");
+            assert!(!super::view(open, "octocat", None).collapsed, "{open:?}");
+        }
+    }
+
+    #[test]
+    fn the_link_to_the_editor_has_the_branch_of_the_repository() {
+        for (branch, in_the_link) in [
+            (None, "main"),
+            (Some("master"), "master"),
+            (Some("my/branch"), "my/branch"),
+            (Some("a#b%c"), "a%23b%25c"),
+        ] {
+            assert_eq!(
+                super::view(Stage::NoCounter, "octocat", branch).edit_readme_url,
+                format!("https://github.com/octocat/octocat/edit/{in_the_link}/README.md")
+            );
         }
     }
 
     fn classes(stage: Stage) -> [&'static str; 4] {
-        let view = super::view(stage, "octocat");
+        let view = super::view(stage, "octocat", None);
         [1, 2, 3, 4].map(|step| view.step_class(step))
     }
 
@@ -247,7 +306,7 @@ mod tests {
         // nothing is known yet: nothing is marked
         assert_eq!(classes(Stage::Checking), [todo, todo, todo, todo]);
         // the reference page shows everything in full
-        let mut view = super::view(Stage::Working, "octocat");
+        let mut view = super::view(Stage::Working, "octocat", None);
         view.full = true;
         assert_eq!(view.step_class(1), done);
     }

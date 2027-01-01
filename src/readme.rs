@@ -8,7 +8,7 @@ use sqlx::PgPool;
 use time::OffsetDateTime;
 
 use crate::clock::Clock;
-use crate::db::readme_check::{self, CounterState, Due, RepoState};
+use crate::db::readme_check::{self, CounterState, Due, Finding, RepoState};
 use crate::github::{ProbeError, ProfileReadme, ReadmeSource};
 use crate::provider::GitProvider;
 
@@ -51,31 +51,22 @@ pub fn recheck_delay(counter: CounterState) -> Duration {
     }
 }
 
-/// The states a GitHub answer means, and whether the counter was found.
-pub fn interpret(
-    answer: &ProfileReadme,
+/// What a GitHub answer means for the profile.
+pub fn interpret<'a>(
+    answer: &'a ProfileReadme,
     previous: CounterState,
     markers: &[String],
-) -> (RepoState, CounterState, bool) {
-    match answer {
-        ProfileReadme::RepoMissing => (
-            RepoState::Missing,
-            next_counter_state(previous, false),
-            false,
-        ),
-        ProfileReadme::NoReadme => (
-            RepoState::Exists,
-            next_counter_state(previous, false),
-            false,
-        ),
-        ProfileReadme::Text(text) => {
-            let found = has_counter(text, markers);
-            (
-                RepoState::Exists,
-                next_counter_state(previous, found),
-                found,
-            )
-        }
+) -> Finding<'a> {
+    let (repo, counter_found) = match answer {
+        ProfileReadme::RepoMissing => (RepoState::Missing, false),
+        ProfileReadme::NoReadme => (RepoState::Exists, false),
+        ProfileReadme::Text(readme) => (RepoState::Exists, has_counter(&readme.text, markers)),
+    };
+    Finding {
+        repo,
+        counter: next_counter_state(previous, counter_found),
+        counter_found,
+        branch: answer.branch(),
     }
 }
 
@@ -113,15 +104,13 @@ pub async fn check_profile(
         readme_check::attempted(pool, profile_id, now).await?;
         return Ok(false);
     };
-    let (repo, counter, found) = interpret(&answer, previous, markers);
+    let finding = interpret(&answer, previous, markers);
     readme_check::record(
         pool,
         profile_id,
-        repo,
-        counter,
-        found,
+        finding,
         now,
-        after(now, recheck_delay(counter)),
+        after(now, recheck_delay(finding.counter)),
     )
     .await?;
     Ok(true)
@@ -150,15 +139,13 @@ pub async fn check_due(
         let now = clock.now();
         match answer {
             Ok(answer) => {
-                let (repo, counter, found) = interpret(&answer, item.counter_state, markers);
+                let finding = interpret(&answer, item.counter_state, markers);
                 readme_check::record(
                     pool,
                     item.profile_id,
-                    repo,
-                    counter,
-                    found,
+                    finding,
                     now,
-                    after(now, recheck_delay(counter)),
+                    after(now, recheck_delay(finding.counter)),
                 )
                 .await?;
                 round.checked += 1;
@@ -236,6 +223,7 @@ pub async fn run(pool: PgPool, clock: Clock, source: Arc<dyn ReadmeSource>, mark
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::github::Readme;
 
     fn markers_of(host: &str) -> Vec<String> {
         markers(host)
@@ -285,28 +273,40 @@ mod tests {
     #[test]
     fn answers_map_to_states() {
         let markers = markers_of("u8views.com");
-        let with = ProfileReadme::Text("https://u8views.com/api/v1/x".to_owned());
-        let without = ProfileReadme::Text("hi".to_owned());
+        let finding = |repo, counter, counter_found| Finding {
+            repo,
+            counter,
+            counter_found,
+            branch: None,
+        };
+        let with = ProfileReadme::Text("https://u8views.com/api/v1/x".into());
+        let without = ProfileReadme::Text(Readme {
+            text: "hi".to_owned(),
+            branch: Some("master".to_owned()),
+        });
         assert_eq!(
             interpret(&with, CounterState::Unknown, &markers),
-            (RepoState::Exists, CounterState::Present, true)
+            finding(RepoState::Exists, CounterState::Present, true)
         );
         assert_eq!(
             interpret(&without, CounterState::Present, &markers),
-            (RepoState::Exists, CounterState::Removed, false)
+            Finding {
+                branch: Some("master"),
+                ..finding(RepoState::Exists, CounterState::Removed, false)
+            }
         );
         assert_eq!(
             interpret(&ProfileReadme::NoReadme, CounterState::Unknown, &markers),
-            (RepoState::Exists, CounterState::Absent, false)
+            finding(RepoState::Exists, CounterState::Absent, false)
         );
         // a repository that was deleted after the counter was seen: the counter is gone too
         assert_eq!(
             interpret(&ProfileReadme::RepoMissing, CounterState::Present, &markers),
-            (RepoState::Missing, CounterState::Removed, false)
+            finding(RepoState::Missing, CounterState::Removed, false)
         );
         assert_eq!(
             interpret(&ProfileReadme::RepoMissing, CounterState::Unknown, &markers),
-            (RepoState::Missing, CounterState::Absent, false)
+            finding(RepoState::Missing, CounterState::Absent, false)
         );
     }
 

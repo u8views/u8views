@@ -291,7 +291,7 @@ pub const GUIDE_README_HINT: &str = "Before you press \"Create repository\", swi
 pub const GUIDE_CREATE_REPOSITORY: &str = "Create repository";
 pub const GUIDE_STEP3_TITLE: &str = "Copy a badge code from your profile page";
 pub const GUIDE_STEP4_TITLE: &str = "Add a badge to GitHub profile";
-pub const GUIDE_STEP4_EDIT_LINK: &str = "Open README.md and press the pencil to edit it";
+pub const GUIDE_STEP4_EDIT_LINK: &str = "Go to edit the README.md file";
 pub const GUIDE_NAV_OVERVIEW: &str = "Overview";
 pub const GUIDE_NAV_REPOSITORIES: &str = "Repositories";
 pub const GUIDE_NAV_PROJECTS: &str = "Projects";
@@ -510,7 +510,7 @@ pub const PRIVACY: &[(&str, &[&str])] = &[
     (
         "Your public README",
         &[
-            "To show you the next step, we read your public profile repository (username/username) and its README.md. We remember whether the repository exists, whether the badge is in the README, and when we looked. We read only what anyone can read.",
+            "To show you the next step, we read your public profile repository (username/username) and its README.md. We remember whether the repository exists, the name of its main branch, whether the badge is in the README, and when we looked. We read only what anyone can read.",
             "If we open a pull request in your profile repository, we remember its number, its state (open, merged or closed) and the dates.",
         ],
     ),

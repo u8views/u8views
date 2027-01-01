@@ -28,9 +28,8 @@
     </div>
 {% endmacro %}
 {% macro badge_markdown(example) %}[![{{ example.username }} profile views]({{ crate::env::site_url() }}/api/v1/github/profiles/{{ example.provider_user_id }}/views/day-week-month-total-count.svg)]({{ crate::env::site_url() }}/github/{{ example.username }}){% endmacro %}
-{#- `blob/HEAD` is the default branch, whatever its name; GitHub has no `edit/HEAD` (404), so the pencil is one more click. -#}
-{% macro readme_help(example) %}
-    <a href="https://github.com/{{ example.username }}/{{ example.username }}/blob/HEAD/README.md" class="c-guide__link">{{ text::GUIDE_STEP4_EDIT_LINK }}</a>
+{% macro readme_help(example, guide) %}
+    <a href="{{ guide.edit_readme_url }}" class="c-guide__link">{{ text::GUIDE_STEP4_EDIT_LINK }}</a>
     <div class="c-guide__panel c-gh">
         <ul class="c-gh__tabs">
             <li><a href="https://github.com/{{ example.username }}" class="c-gh__tab is-current"><img width="10" height="10" src="{{ crate::web::pages::asset_url("img/gh-mock/tab-book.svg") }}" alt="">{{ text::GUIDE_NAV_OVERVIEW }}</a></li>
@@ -48,7 +47,7 @@
             <div class="c-gh__main">
                 <div class="c-gh__card">
                     <p class="c-gh__card-title"><span class="c-gh__strong">{{ example.username }}</span> / {{ text::GUIDE_README_FILE }}</p>
-                    <a href="https://github.com/{{ example.username }}/{{ example.username }}/blob/HEAD/README.md" class="c-gh__edit"><img src="{{ crate::web::pages::asset_url("img/gh-mock/edit.svg") }}" width="12" height="12" alt="{{ text::GUIDE_ALT_EDIT }}"></a>
+                    <a href="{{ guide.edit_readme_url }}" class="c-gh__edit"><img src="{{ crate::web::pages::asset_url("img/gh-mock/edit.svg") }}" width="12" height="12" alt="{{ text::GUIDE_ALT_EDIT }}"></a>
                     <p class="c-gh__heading">{{ text::GUIDE_HI_THERE }}</p>
                 </div>
                 <div>
@@ -204,7 +203,7 @@
             <div class="c-guide__body">
                 <h3 class="c-guide__step-title">{{ text::GUIDE_STEP4_TITLE }}</h3>
                 {% if !guide.is_compact(3) %}
-                {{ readme_help(example) }}
+                {{ readme_help(example, guide) }}
                 {% endif %}
             </div>
         </li>

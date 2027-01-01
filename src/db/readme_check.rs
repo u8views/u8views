@@ -70,13 +70,22 @@ pub async fn due(
         .collect())
 }
 
+/// What a check found.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Finding<'a> {
+    pub repo: RepoState,
+    pub counter: CounterState,
+    /// the counter is in the README now
+    pub counter_found: bool,
+    /// the branch of the README, when there is one
+    pub branch: Option<&'a str>,
+}
+
 /// Stores the answer of a check. The first sighting of the counter sets `first_seen_at` and is never overwritten.
 pub async fn record(
     pool: &PgPool,
     profile_id: i64,
-    repo: RepoState,
-    counter: CounterState,
-    counter_found: bool,
+    finding: Finding<'_>,
     now: OffsetDateTime,
     next_check_at: OffsetDateTime,
 ) -> Result<(), sqlx::Error> {
@@ -88,15 +97,17 @@ pub async fn record(
             first_seen_at = CASE WHEN $4 = TRUE THEN COALESCE(first_seen_at, $5) ELSE first_seen_at END,
             last_seen_at  = CASE WHEN $4 = TRUE THEN $5 ELSE last_seen_at END,
             checked_at    = $5,
-            next_check_at = $6
+            next_check_at = $6,
+            readme_branch = $7
         WHERE profile_id = $1
         "#,
         profile_id,
-        repo as RepoState,
-        counter as CounterState,
-        counter_found,
+        finding.repo as RepoState,
+        finding.counter as CounterState,
+        finding.counter_found,
         now,
         next_check_at,
+        finding.branch,
     )
     .execute(pool)
     .await?;
@@ -144,7 +155,7 @@ pub async fn attempted(
 }
 
 /// What is known about one profile: the check and the views counted.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Status {
     pub repo: RepoState,
     pub counter: CounterState,
@@ -152,13 +163,16 @@ pub struct Status {
     pub checked_at: Option<OffsetDateTime>,
     /// the last live attempt, answered or not
     pub attempted_at: Option<OffsetDateTime>,
+    /// the branch of the README, when it is known
+    pub branch: Option<String>,
 }
 
 pub async fn status(pool: &PgPool, profile_id: i64) -> Result<Option<Status>, sqlx::Error> {
     let row = sqlx::query!(
         r#"
         SELECT c.repo_state AS "repo_state: RepoState", c.counter_state AS "counter_state: CounterState",
-               v.total_views AS total_views, c.checked_at AS checked_at, c.attempted_at AS attempted_at
+               v.total_views AS total_views, c.checked_at AS checked_at, c.attempted_at AS attempted_at,
+               c.readme_branch AS readme_branch
         FROM profile_readme_checks AS c
             INNER JOIN profile_view_counters AS v ON v.profile_id = c.profile_id
         WHERE c.profile_id = $1
@@ -173,5 +187,6 @@ pub async fn status(pool: &PgPool, profile_id: i64) -> Result<Option<Status>, sq
         total_views: r.total_views,
         checked_at: r.checked_at,
         attempted_at: r.attempted_at,
+        branch: r.readme_branch,
     }))
 }

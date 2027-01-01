@@ -49,6 +49,9 @@ worker (`src/readme.rs`) reads the public README and looks for `//{SITE_HOST}/ap
   the person comes back to the page, at most once a minute. Profiles that wait for erasure are not checked.
 - `GITHUB_API_TOKEN` has no permissions and only raises the API limit: without it there are 60 requests an hour. An expired token (401) stops
   the checks for an hour with an error in the log: replace it and restart.
+- The same answer names the default branch (`readme_branch`): GitHub's editor needs it in the address (`edit/HEAD` is a 404, and on
+  `blob/HEAD` the file cannot be edited). While it is not known the guide links to `main`.
+- A README over 1 MB comes without its text: that is a failed check, not a README without the counter.
 - The guide (`src/guide.rs`, the pure function `stage`): the server marks the steps that are done. Counted views weigh more than the README
   check. Once the counter works the steps are folded; what the person chose is kept in `localStorage`.
 

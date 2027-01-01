@@ -12,7 +12,8 @@ use tower::ServiceExt;
 use u8views::clock::Clock;
 use u8views::db::{profile, session, views};
 use u8views::github::{
-    BoxFuture, GithubClient, GithubError, GithubUser, ProbeError, ProfileReadme, ReadmeSource,
+    BoxFuture, GithubClient, GithubError, GithubUser, ProbeError, ProfileReadme, Readme,
+    ReadmeSource,
 };
 use u8views::provider::GitProvider;
 use u8views::web::{AppState, router};
@@ -148,7 +149,7 @@ async fn a_visitor_who_is_not_signed_in_sees_the_steps(pool: PgPool) {
     // a guest sees no help panels: they would show (and link to) somebody else's profile
     assert!(!body.contains("c-guide__more"));
     assert!(!body.contains("No profile README yet?"));
-    assert!(!body.contains("/blob/HEAD/README.md"));
+    assert!(!body.contains("/edit/main/README.md"));
     // the reassurance under the hero button
     assert!(body.contains("Public data only: your GitHub user ID and username."));
     assert!(
@@ -188,9 +189,7 @@ async fn the_page_looks_again_when_the_user_comes_back_after_adding_the_badge(po
     assert!(!body.contains("cannot turn the README on"));
     assert!(body.contains("c-guide__step is-done is-compact"));
     assert_eq!(body.matches("c-guide__step is-current").count(), 2);
-    // the default branch may be `master`: no branch name in the links
-    assert!(body.contains("https://github.com/alice/alice/blob/HEAD/README.md"));
-    assert!(!body.contains("/edit/main/"));
+    assert!(body.contains("https://github.com/alice/alice/edit/main/README.md"));
     assert_eq!(body.matches("js-copy-code-button").count(), 2);
     assert!(body.contains("total-count.svg&quot; alt=&quot;alice profile views&quot;&gt;"));
     assert_eq!(site.readme.calls(), 1);
@@ -227,6 +226,34 @@ async fn views_show_a_working_counter_and_the_steps_are_done(pool: PgPool) {
     assert!(body.contains("c-guide__step is-done"));
     assert!(body.contains("js-guide is-hidden\" data-collapsed"));
     assert!(body.contains("aria-expanded=\"false\""));
+}
+
+#[sqlx::test]
+async fn the_link_to_the_editor_follows_the_default_branch(pool: PgPool) {
+    let on = |branch: &str| {
+        ProfileReadme::Text(Readme {
+            text: "# hi".into(),
+            branch: Some(branch.into()),
+        })
+    };
+    let links = |body: &str, branch: &str| {
+        body.matches(&format!(
+            "https://github.com/alice/alice/edit/{branch}/README.md"
+        ))
+        .count()
+    };
+    let site = Site::new(pool, on("master"));
+    let (_, sid) = site.user("alice").await;
+    for path in ["/", "/guide", "/github/alice"] {
+        let (_, _, body) = site.page(path, Some(&sid)).await;
+        assert_eq!(links(&body, "master"), 2, "{path}");
+        assert_eq!(links(&body, "main"), 0, "{path}");
+    }
+    // the branch was renamed
+    site.readme.set(Ok(on("main")));
+    site.advance(61);
+    let (_, _, body) = site.page("/", Some(&sid)).await;
+    assert_eq!((links(&body, "main"), links(&body, "master")), (2, 0));
 }
 
 #[sqlx::test]

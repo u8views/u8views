@@ -6,6 +6,9 @@ use std::future::Future;
 use std::pin::Pin;
 use std::time::{Duration, Instant};
 
+use base64::Engine;
+use base64::engine::general_purpose::STANDARD;
+use percent_encoding::percent_decode_str;
 use serde::Deserialize;
 
 use crate::guard::{ExchangeGate, Refused, is_authorization_code};
@@ -258,8 +261,33 @@ pub enum ProfileReadme {
     RepoMissing,
     /// the repository exists, but has no README
     NoReadme,
-    /// the README text (cut at `README_MAX_BYTES`)
-    Text(String),
+    Text(Readme),
+}
+
+impl ProfileReadme {
+    /// The branch the README was read from: the default branch of the repository.
+    pub fn branch(&self) -> Option<&str> {
+        match self {
+            Self::Text(readme) => readme.branch.as_deref(),
+            Self::RepoMissing | Self::NoReadme => None,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Readme {
+    pub text: String,
+    pub branch: Option<String>,
+}
+
+/// A text from an unknown branch.
+impl From<&str> for Readme {
+    fn from(text: &str) -> Self {
+        Self {
+            text: text.to_owned(),
+            branch: None,
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -300,8 +328,43 @@ impl ReadmeSource for NoReadmeSource {
     }
 }
 
-/// How much of a README is read: the counter is in the first screens, and a hostile one must not fill the memory.
-pub const README_MAX_BYTES: usize = 1 << 20;
+/// How much of an answer with a README is read: a hostile one must not fill the memory. GitHub sends the text of files up to 1 MB, in
+/// base64, which makes it a third longer.
+const README_ANSWER_MAX_BYTES: usize = 2 << 20;
+
+/// `GET /repos/{owner}/{repo}/readme`, what we need of it.
+#[derive(Deserialize)]
+struct ReadmeFile {
+    /// the address of the file in the API; it ends with `?ref=` and the branch
+    url: String,
+    /// `base64`, or `none` for a file over 1 MB, which comes without its text
+    encoding: String,
+    /// base64 in lines
+    content: String,
+}
+
+/// The README in an answer of the API. An error is not "no counter": the profile keeps its state and is looked at again later.
+fn parse_readme(body: &[u8]) -> Result<Readme, ProbeError> {
+    let bad = |what: &str| ProbeError::Other(format!("readme: {what}"));
+    let file: ReadmeFile =
+        serde_json::from_slice(body).map_err(|_| bad("not the expected JSON"))?;
+    if file.encoding != "base64" {
+        return Err(bad("too big, GitHub did not send the text"));
+    }
+    let base64: String = file.content.split_ascii_whitespace().collect();
+    let text = STANDARD
+        .decode(base64)
+        .map_err(|_| bad("the text is not base64"))?;
+    let branch = file
+        .url
+        .rsplit_once("?ref=")
+        .map(|(_, branch)| percent_decode_str(branch).decode_utf8_lossy().into_owned())
+        .filter(|branch| !branch.is_empty() && !branch.contains('\0'));
+    Ok(Readme {
+        text: String::from_utf8_lossy(&text).into_owned(),
+        branch,
+    })
+}
 
 /// A GitHub login is letters, digits and hyphens; anything else never reaches a URL.
 pub(crate) fn is_login(login: &str) -> bool {
@@ -370,7 +433,7 @@ impl ReadmeSource for HttpReadmeSource {
 
             let readme_url = format!("https://api.github.com/repos/{login}/{login}/readme");
             let mut response = self
-                .get(&readme_url, "application/vnd.github.raw+json")
+                .get(&readme_url, "application/vnd.github+json")
                 .send()
                 .await
                 .map_err(other)?;
@@ -380,16 +443,15 @@ impl ReadmeSource for HttpReadmeSource {
             match response.status() {
                 status if status.is_success() => {
                     let mut body = Vec::new();
-                    while body.len() < README_MAX_BYTES {
-                        match response.chunk().await.map_err(other)? {
-                            Some(chunk) => body.extend_from_slice(&chunk),
-                            None => break,
+                    while let Some(chunk) = response.chunk().await.map_err(other)? {
+                        body.extend_from_slice(&chunk);
+                        if body.len() > README_ANSWER_MAX_BYTES {
+                            return Err(ProbeError::Other(
+                                "readme: the answer is too big".to_owned(),
+                            ));
                         }
                     }
-                    body.truncate(README_MAX_BYTES);
-                    Ok(ProfileReadme::Text(
-                        String::from_utf8_lossy(&body).into_owned(),
-                    ))
+                    parse_readme(&body).map(ProfileReadme::Text)
                 }
                 reqwest::StatusCode::NOT_FOUND => {
                     // no README, or no repository: ask the repository itself
@@ -452,6 +514,39 @@ mod tests {
         for status in [200, 403, 404, 451, 500] {
             assert_eq!(refusal(status, None), None, "{status}");
         }
+    }
+
+    #[test]
+    fn the_readme_comes_with_its_branch() {
+        let answer = |url: &str, encoding: &str, content: &str| {
+            let json = serde_json::json!({
+                "name": "README.md", "url": url, "encoding": encoding, "content": content,
+            });
+            parse_readme(json.to_string().as_bytes())
+        };
+        let url = |branch: &str| {
+            format!("https://api.github.com/repos/a/a/contents/README.md?ref={branch}")
+        };
+        // base64 comes in lines
+        let readme = answer(&url("master"), "base64", "IyBo\naQ==\n").unwrap();
+        assert_eq!(readme.text, "# hi");
+        assert_eq!(readme.branch.as_deref(), Some("master"));
+        for (encoded, branch) in [
+            ("my%2Fmain", "my/main"),
+            ("my/main", "my/main"),
+            ("a%23b", "a#b"),
+        ] {
+            let readme = answer(&url(encoded), "base64", "").unwrap();
+            assert_eq!(readme.branch.as_deref(), Some(branch));
+        }
+        // the branch is only for a link: without it the README still counts
+        for unknown in [url(""), url("a%00"), "https://api.github.com/x".to_owned()] {
+            assert_eq!(answer(&unknown, "base64", "aGk=").unwrap(), "hi".into());
+        }
+        // no text is an error, not a README without the counter
+        assert!(answer(&url("main"), "none", "").is_err());
+        assert!(answer(&url("main"), "base64", "%%%").is_err());
+        assert!(parse_readme(b"# hi").is_err());
     }
 
     #[test]

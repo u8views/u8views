@@ -393,7 +393,7 @@ pub(crate) fn page(template: impl Template) -> Response {
 /// a removed badge) may have acted since the last look, so the README is read again when they come back (at most once a minute).
 pub(crate) async fn guide_view(state: &AppState, session: Option<&ProfileSummary>) -> GuideView {
     let Some(me) = session else {
-        return guide::view(Stage::SignedOut, "");
+        return guide::view(Stage::SignedOut, "", None);
     };
     let read = || async {
         readme_check::status(&state.pool, me.id)
@@ -404,8 +404,8 @@ pub(crate) async fn guide_view(state: &AppState, session: Option<&ProfileSummary
             })
     };
     let mut facts = read().await;
-    if let Some(known) = facts
-        && guide::needs_refresh(&known, state.clock.now())
+    if let Some(known) = &facts
+        && guide::needs_refresh(known, state.clock.now())
     {
         let looked = crate::readme::check_profile(
             &state.pool,
@@ -423,11 +423,12 @@ pub(crate) async fn guide_view(state: &AppState, session: Option<&ProfileSummary
             Err(error) => tracing::error!(%error, "cannot store the README check"),
         }
     }
-    let stage = match facts {
-        Some(_) => guide::stage(facts),
+    let stage = match &facts {
+        Some(facts) => guide::stage(Some(facts)),
         None => Stage::Checking,
     };
-    guide::view(stage, &me.username)
+    let branch = facts.as_ref().and_then(|facts| facts.branch.as_deref());
+    guide::view(stage, &me.username, branch)
 }
 
 const HISTORY_LIMIT: i64 = 32;
