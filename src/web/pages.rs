@@ -598,7 +598,7 @@ async fn profile_page(
         ),
         referral_chart: chart::bar_chart(&referrals, text::PROFILE_REFERRAL_CHART_TITLE),
         embed_markdown: format!("[![{alt}]({image})]({link})"),
-        embed_html: format!("<a href=\"{link}\"><img src=\"{image}\"></a>"),
+        embed_html: format!("<a href=\"{link}\"><img src=\"{image}\" alt=\"{alt}\"></a>"),
         description,
         indexable,
         profile,

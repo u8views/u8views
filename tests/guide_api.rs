@@ -148,7 +148,7 @@ async fn a_visitor_who_is_not_signed_in_sees_the_steps(pool: PgPool) {
     // a guest sees no help panels: they would show (and link to) somebody else's profile
     assert!(!body.contains("c-guide__more"));
     assert!(!body.contains("No profile README yet?"));
-    assert!(!body.contains("/edit/main/README.md"));
+    assert!(!body.contains("/blob/HEAD/README.md"));
     // the reassurance under the hero button
     assert!(body.contains("Public data only: your GitHub user ID and username."));
     assert!(
@@ -188,8 +188,11 @@ async fn the_page_looks_again_when_the_user_comes_back_after_adding_the_badge(po
     assert!(!body.contains("cannot turn the README on"));
     assert!(body.contains("c-guide__step is-done is-compact"));
     assert_eq!(body.matches("c-guide__step is-current").count(), 2);
-    assert!(body.contains("https://github.com/alice/alice/edit/main/README.md"));
+    // the default branch may be `master`: no branch name in the links
+    assert!(body.contains("https://github.com/alice/alice/blob/HEAD/README.md"));
+    assert!(!body.contains("/edit/main/"));
     assert_eq!(body.matches("js-copy-code-button").count(), 2);
+    assert!(body.contains("total-count.svg&quot; alt=&quot;alice profile views&quot;&gt;"));
     assert_eq!(site.readme.calls(), 1);
 
     // the user adds the badge and reloads at once: not looked at again within the minute

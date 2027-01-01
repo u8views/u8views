@@ -81,6 +81,17 @@ class ShipTarget(Scratch):
             self.assertNotIn("do-not-print", result.stdout + result.stderr)
 
 
+class ShipFromACommit(unittest.TestCase):
+    def test_new_files_make_the_tree_dirty_too(self):
+        """`ship-build` copies migrations/ as it is: a migration that was never committed must stop it."""
+        recipe = re.search(r"^ship-build:.*\n((?:[ \t].*\n|\n)+)", (ROOT / "justfile").read_text(), re.MULTILINE).group(1)
+        checks = re.findall(r"git status [^)&>\n]*", recipe)
+        self.assertEqual(len(checks), 3, checks)
+        for check in checks:
+            with self.subTest(check=check):
+                self.assertIn("--untracked-files=all", check)
+
+
 class CargoCredentials(unittest.TestCase):
     """Cargo runs code of the dependencies: no command of it may see the credentials of the container."""
 

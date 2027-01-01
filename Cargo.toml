@@ -19,6 +19,7 @@ askama = "0.16"
 axum = "0.8"
 base64 = { version = "0.23", default-features = false, features = ["std"] }
 getrandom = "0.4"
+percent-encoding = "2.3"
 # rustls only (deny.toml bans openssl). The root certificates are those of the system (ca-certificates-bundle of the Alpine image)
 reqwest = { version = "0.13", default-features = false, features = ["json", "form", "rustls"] }
 serde_json = "1"

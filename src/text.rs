@@ -161,6 +161,8 @@ pub const PROFILE_BADGE_SUBTITLE: &str = "Copy the badge and place it on your Gi
 pub const BADGE_CODE_MARKDOWN: &str = "Markdown:";
 pub const BADGE_CODE_HTML: &str = "HTML:";
 pub const PROFILE_COPY_ALT: &str = "copy";
+/// Said by a screen reader after a click on a copy button.
+pub const COPY_DONE: &str = "Copied";
 pub const PROFILE_ACTION_TITLE: &str = "Get your own views counter";
 pub const PROFILE_ACTION_SUBTITLE: &str =
     "Add one line to your profile README. The badge and the charts are free.";
@@ -289,7 +291,7 @@ pub const GUIDE_README_HINT: &str = "Before you press \"Create repository\", swi
 pub const GUIDE_CREATE_REPOSITORY: &str = "Create repository";
 pub const GUIDE_STEP3_TITLE: &str = "Copy a badge code from your profile page";
 pub const GUIDE_STEP4_TITLE: &str = "Add a badge to GitHub profile";
-pub const GUIDE_STEP4_EDIT_LINK: &str = "Go to edit the README.md file";
+pub const GUIDE_STEP4_EDIT_LINK: &str = "Open README.md and press the pencil to edit it";
 pub const GUIDE_NAV_OVERVIEW: &str = "Overview";
 pub const GUIDE_NAV_REPOSITORIES: &str = "Repositories";
 pub const GUIDE_NAV_PROJECTS: &str = "Projects";

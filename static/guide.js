@@ -37,6 +37,9 @@
     });
   }
 
+  // says "Copied" to a screen reader, which does not see the check mark
+  var status = document.querySelector(".js-copy-status");
+
   document.querySelectorAll(".js-copy-code-button").forEach(function (button) {
     button.addEventListener("click", function () {
       var check = button.querySelector(".js-copy-code-check");
@@ -49,8 +52,15 @@
       navigator.clipboard.writeText(code.innerText.trim()).then(
         function () {
           button.classList.add("is-copied");
+          if (status) {
+            status.textContent = status.dataset.copied;
+          }
           setTimeout(function () {
             button.classList.remove("is-copied");
+            if (status) {
+              // empty again, so the next copy is a change too
+              status.textContent = "";
+            }
           }, 2000);
         },
         function () {

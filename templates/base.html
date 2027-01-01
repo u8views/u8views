@@ -107,6 +107,8 @@
   </div>
 </footer>
 {% endblock %}
+{#- Empty until guide.js has copied something: a change of its text is what a screen reader says. -#}
+<div class="c-visually-hidden js-copy-status" role="status" data-copied="{{ text::COPY_DONE }}"></div>
 <script src="{{ crate::web::pages::asset_url("theme.js") }}" defer></script>
 {% block scripts %}{% endblock %}
 </body>

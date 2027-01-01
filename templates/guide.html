@@ -28,8 +28,9 @@
     </div>
 {% endmacro %}
 {% macro badge_markdown(example) %}[![{{ example.username }} profile views]({{ crate::env::site_url() }}/api/v1/github/profiles/{{ example.provider_user_id }}/views/day-week-month-total-count.svg)]({{ crate::env::site_url() }}/github/{{ example.username }}){% endmacro %}
+{#- `blob/HEAD` is the default branch, whatever its name; GitHub has no `edit/HEAD` (404), so the pencil is one more click. -#}
 {% macro readme_help(example) %}
-    <a href="https://github.com/{{ example.username }}/{{ example.username }}/edit/main/README.md" class="c-guide__link">{{ text::GUIDE_STEP4_EDIT_LINK }}</a>
+    <a href="https://github.com/{{ example.username }}/{{ example.username }}/blob/HEAD/README.md" class="c-guide__link">{{ text::GUIDE_STEP4_EDIT_LINK }}</a>
     <div class="c-guide__panel c-gh">
         <ul class="c-gh__tabs">
             <li><a href="https://github.com/{{ example.username }}" class="c-gh__tab is-current"><img width="10" height="10" src="{{ crate::web::pages::asset_url("img/gh-mock/tab-book.svg") }}" alt="">{{ text::GUIDE_NAV_OVERVIEW }}</a></li>
@@ -47,7 +48,7 @@
             <div class="c-gh__main">
                 <div class="c-gh__card">
                     <p class="c-gh__card-title"><span class="c-gh__strong">{{ example.username }}</span> / {{ text::GUIDE_README_FILE }}</p>
-                    <a href="https://github.com/{{ example.username }}/{{ example.username }}/edit/main/README.md" class="c-gh__edit"><img src="{{ crate::web::pages::asset_url("img/gh-mock/edit.svg") }}" width="12" height="12" alt="{{ text::GUIDE_ALT_EDIT }}"></a>
+                    <a href="https://github.com/{{ example.username }}/{{ example.username }}/blob/HEAD/README.md" class="c-gh__edit"><img src="{{ crate::web::pages::asset_url("img/gh-mock/edit.svg") }}" width="12" height="12" alt="{{ text::GUIDE_ALT_EDIT }}"></a>
                     <p class="c-gh__heading">{{ text::GUIDE_HI_THERE }}</p>
                 </div>
                 <div>
@@ -116,7 +117,7 @@
                     <div class="c-copy c-copy--locked">
                         <h4 class="c-copy__title">{{ text::BADGE_CODE_HTML }}</h4>
                         <div class="c-copy__box">
-                            <p class="c-copy__text" aria-hidden="true">&lt;a href=&quot;{{ crate::env::site_url() }}/github/your-username&quot;&gt;&lt;img src=&quot;{{ crate::env::site_url() }}/api/v1/github/profiles/0000000/views/day-week-month-total-count.svg&quot;&gt;&lt;/a&gt;</p>
+                            <p class="c-copy__text" aria-hidden="true">&lt;a href=&quot;{{ crate::env::site_url() }}/github/your-username&quot;&gt;&lt;img src=&quot;{{ crate::env::site_url() }}/api/v1/github/profiles/0000000/views/day-week-month-total-count.svg&quot; alt=&quot;your-username {{ text::PROFILE_BADGE_ALT }}&quot;&gt;&lt;/a&gt;</p>
                         </div>
                     </div>
                     <a href="/login/github{% if referrer > 0 %}?referrer={{ referrer }}{% endif %}" class="c-button c-button--lg c-guide__lock">
@@ -184,7 +185,7 @@
                             <div class="c-copy">
                                 <h4 class="c-copy__title">{{ text::BADGE_CODE_HTML }}</h4>
                                 <div class="c-copy__box">
-                                    <p class="c-copy__text js-code-for-copy">&lt;a href=&quot;{{ crate::env::site_url() }}/github/{{ example.username }}&quot;&gt;&lt;img src=&quot;{{ crate::env::site_url() }}/api/v1/github/profiles/{{ example.provider_user_id }}/views/day-week-month-total-count.svg&quot;&gt;&lt;/a&gt;</p>
+                                    <p class="c-copy__text js-code-for-copy">&lt;a href=&quot;{{ crate::env::site_url() }}/github/{{ example.username }}&quot;&gt;&lt;img src=&quot;{{ crate::env::site_url() }}/api/v1/github/profiles/{{ example.provider_user_id }}/views/day-week-month-total-count.svg&quot; alt=&quot;{{ example.username }} {{ text::PROFILE_BADGE_ALT }}&quot;&gt;&lt;/a&gt;</p>
                                     <button type="button" class="c-copy__button js-copy-code-button" aria-label="{{ text::GUIDE_ALT_COPY }}">
                                 <img src="{{ crate::web::pages::asset_url("img/icons/copy.svg") }}" width="24" height="24" alt="" class="c-copy__icon js-copy-code-check">
                                 <img src="{{ crate::web::pages::asset_url("img/icons/check.svg") }}" width="24" height="24" alt="" class="c-copy__icon c-copy__done js-copy-code-done">

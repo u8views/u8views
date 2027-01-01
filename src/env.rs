@@ -6,6 +6,8 @@ use std::env;
 use std::net::SocketAddr;
 use std::sync::LazyLock;
 
+use percent_encoding::percent_decode_str;
+
 const DEFAULT_LISTEN_ADDR: &str = "127.0.0.1:8080";
 
 /// Where `mainserver` listens (`LISTEN_ADDR`, default 127.0.0.1:8080; Caddy proxies to it in production).
@@ -192,12 +194,17 @@ pub fn weak_secrets(
     problems
 }
 
-/// The password of `scheme://user:password@host/db`, if there is one.
-fn url_password(url: &str) -> Option<&str> {
+/// The password of `scheme://user:password@host/db`, if there is one, percent-decoded as sqlx does it: `%61` is one character.
+fn url_password(url: &str) -> Option<String> {
     let rest = url.split_once("://")?.1;
     let authority = rest.split(['/', '?']).next()?;
     let userinfo = authority.rsplit_once('@')?.0;
-    userinfo.split_once(':').map(|(_, password)| password)
+    let (_, password) = userinfo.split_once(':')?;
+    Some(
+        percent_decode_str(password)
+            .decode_utf8_lossy()
+            .into_owned(),
+    )
 }
 
 /// Called first in every binary: outside development the service does not start with placeholders or short secrets
@@ -300,6 +307,21 @@ mod tests {
         }
         // nothing set: the database URL, the GitHub secret and the GitHub id
         assert_eq!(problems(Some("production"), &[]).len(), 3);
+    }
+
+    #[test]
+    fn the_password_is_checked_as_the_database_gets_it() {
+        let check = |password: &str| {
+            let url = format!("postgresql://app:{password}@db/u8views");
+            problems(
+                Some("production"),
+                &[("DATABASE_URL", &url), GITHUB_ID, GITHUB_SECRET],
+            )
+        };
+        // 11 characters written as 33
+        assert!(check(&"%61".repeat(11))[0].contains("shorter than"));
+        assert!(check("change%5Fme_0123456789abcdef0123456789abcdef")[0].contains("placeholder"));
+        assert!(check(&"%61".repeat(32)).is_empty());
     }
 
     #[test]
@@ -490,8 +512,14 @@ mod tests {
 
     #[test]
     fn password_is_taken_from_the_userinfo_only() {
-        assert_eq!(url_password("postgresql://u:p@h:1/db"), Some("p"));
-        assert_eq!(url_password("postgresql://u:p@h/db?x=a:b@c"), Some("p"));
+        assert_eq!(
+            url_password("postgresql://u:p@h:1/db").as_deref(),
+            Some("p")
+        );
+        assert_eq!(
+            url_password("postgresql://u:p@h/db?x=a:b@c").as_deref(),
+            Some("p")
+        );
         assert_eq!(url_password("postgresql://h/db"), None);
     }
 

@@ -2239,7 +2239,7 @@ textarea.c-input {
 /* components/copy.css */
 /* Copy block: a title, a snippet to copy and the copy button (frontend/js/guide.js finds .js-copy-code-button, .js-code-for-copy,
    .js-copy-code-check and .js-copy-code-done). When the browser has copied, the script adds .is-copied to the button for two seconds and
-   swaps the icons. */
+   swaps the icons, and puts the text of .js-copy-status (templates/base.html) for screen readers. */
 .c-copy {
   display: flex;
   flex-direction: column;

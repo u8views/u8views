@@ -583,6 +583,8 @@ async fn the_owner_page_has_the_embed_code_with_the_provider_user_id(pool: PgPoo
     assert!(page.body.contains(&format!(
         "https://u8views.com/api/v1/github/profiles/{id}/views/day-week-month-total-count.svg"
     )));
+    // what a screen reader says after a copy
+    assert!(page.body.contains("role=\"status\" data-copied=\"Copied\""));
 }
 
 #[sqlx::test]
@@ -664,6 +666,12 @@ async fn charts_are_public_and_hidden_only_on_an_owner_page_without_views(pool: 
     let owner = h.get("/github/octocat", Some(&cookie)).await;
     assert_eq!(charts(&owner.body), 2);
     assert!(owner.body.contains("js-code-for-copy"));
+    // the badge is the only content of its link, so the HTML code names it, as the Markdown code does
+    assert!(
+        owner
+            .body
+            .contains("total-count.svg&#34; alt=&#34;octocat profile views&#34;&#62;")
+    );
     assert!(
         !owner.body.contains("class=\"c-banner\""),
         "the charity links are in the footer only"

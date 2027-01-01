@@ -511,10 +511,11 @@ ssh:
 ship-build: require-local app-up
     #!/usr/bin/env bash
     set -euo pipefail
-    # a change nobody saw in `git diff` (the build container can write src/ and migrations/) must not reach the server binary and migrations
-    if [ -n "$(git status --porcelain --untracked-files=no)" ] && [ "${U8VIEWS_SHIP_ALLOW_DIRTY:-}" != 1 ]; then
+    # a change nobody saw in `git diff` (the build container can write src/ and migrations/) must not reach the server binary and migrations.
+    # New files count too: migrations/ is copied as it is, so an uncommitted migration would run on the server
+    if [ -n "$(git status --porcelain --untracked-files=all)" ] && [ "${U8VIEWS_SHIP_ALLOW_DIRTY:-}" != 1 ]; then
         echo "The tree has uncommitted changes: production is built only from a commit (commit first; on purpose: U8VIEWS_SHIP_ALLOW_DIRTY=1)" >&2
-        git status --short --untracked-files=no >&2
+        git status --short --untracked-files=all >&2
         exit 1
     fi
     bins="mainserver"
@@ -535,7 +536,7 @@ ship-build: require-local app-up
         staging) cp Caddyfile.staging "$stage/Caddyfile" ;;
         *) echo "U8VIEWS_TARGET must be production or staging, not \"$target\"" >&2; exit 1 ;;
     esac
-    rev=$(git rev-parse --short HEAD)$([ -n "$(git status --porcelain --untracked-files=no)" ] && echo "+uncommitted" || true)
+    rev=$(git rev-parse --short HEAD)$([ -n "$(git status --porcelain --untracked-files=all)" ] && echo "+uncommitted" || true)
     echo "$rev $(git rev-parse --abbrev-ref HEAD) built $(date -u +%Y-%m-%dT%H:%M:%SZ) target=$target" > "$stage/.shipped"
     chmod -R a+rX "$stage"
     echo "$stage ($(cat "$stage/.shipped")), $(du -sh "$stage" | cut -f1)"
