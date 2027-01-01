@@ -94,3 +94,24 @@
 .c-chart__cell--4 {
   fill-opacity: 1;
 }
+
+/* The numbers of a chart as a table: <details class="c-chart-data"><summary class="c-chart-data__toggle">…</summary><div class="c-chart-data__body c-table-wrap">…
+   The hover text of the SVG is for a mouse only; this is for a keyboard, a phone and a screen reader. */
+.c-chart-data {
+  display: block;
+}
+
+.c-chart-data__toggle {
+  display: inline-block;
+  font-size: var(--font-size-sm);
+  color: var(--color-accent);
+  cursor: pointer;
+}
+
+.c-chart-data__toggle:hover {
+  text-decoration: underline;
+}
+
+.c-chart-data__body {
+  margin-top: var(--space-4);
+}

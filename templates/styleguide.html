@@ -172,7 +172,7 @@
 
     <section class="c-section" id="tables">
       <h2 class="c-section__title">Tables</h2>
-      <p class="sg-note">The wrapper scrolls sideways on a narrow screen. Numbers are right-aligned (<code>c-table__num</code>).</p>
+      <p class="sg-note">The wrapper scrolls sideways on a narrow screen. Numbers are right-aligned (<code>c-table__num</code>). A table of two short columns is as wide as its text: <code>c-table--fit</code> (see Charts).</p>
       <div class="c-stack c-stack--lg">
         <div class="c-card c-card--flush c-table-wrap">
           <table class="c-table c-table--sticky-first">
@@ -256,11 +256,11 @@
 
     <section class="c-section" id="charts">
       <h2 class="c-section__title">Charts</h2>
-      <p class="sg-note">Drawn on the server (<code>src/chart.rs</code>) and colored by <code>--color-chart-series</code> / <code>--color-chart-fill</code>. On a phone the box scrolls, starting at the newest day. A big thing in a card: <code>c-card--roomy</code>. The heatmap (<code>chart::heatmap</code>, cells <code>c-chart__cell</code> and four shades <code>--1</code> to <code>--4</code>) shades a weekday-by-hour grid by the share of the busiest cell; a series of calendar months uses <code>month_bar_chart</code> and <code>month_area_chart</code>.</p>
+      <p class="sg-note">Drawn on the server (<code>src/chart.rs</code>) and colored by <code>--color-chart-series</code> / <code>--color-chart-fill</code>. On a phone the box scrolls, starting at the newest day. A big thing in a card: <code>c-card--roomy</code>. The heatmap (<code>chart::heatmap</code>, cells <code>c-chart__cell</code> and four shades <code>--1</code> to <code>--4</code>) shades a weekday-by-hour grid by the share of the busiest cell; a series of calendar months uses <code>month_bar_chart</code> and <code>month_area_chart</code>. Under a chart of real data stands <code>c-chart-data</code>, a native <code>&lt;details&gt;</code> with the same numbers as a table (the macros <code>ui::chart_table</code> and <code>ui::heatmap_table</code>): without it only a mouse can read them.</p>
       <div class="c-stack">
-        <div class="c-card c-card--roomy"><div class="c-chart-box">{{ area_chart|safe }}</div></div>
+        <div class="c-card c-card--roomy c-stack"><div class="c-chart-box">{{ area_chart|safe }}</div>{{ ui::chart_table("Sample: views per day", "Day", "Views", rows) }}</div>
         <div class="c-card c-card--roomy"><div class="c-chart-box">{{ bar_chart|safe }}</div></div>
-        <div class="c-card c-card--roomy"><div class="c-chart-box">{{ heatmap|safe }}</div></div>
+        <div class="c-card c-card--roomy c-stack"><div class="c-chart-box">{{ heatmap|safe }}</div>{{ ui::heatmap_table("Sample: views by weekday and hour", "Hour (UTC)", text::WEEKDAYS_SHORT, heatmap_rows) }}</div>
       </div>
     </section>
 

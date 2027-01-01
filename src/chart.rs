@@ -294,6 +294,50 @@ fn draw(points: &[TimeCount], title: &str, kind: Kind, step_kind: Step) -> Strin
     svg
 }
 
+/// One row of the table that stands under a chart: the same label and number as the hover text of a point, for those who cannot
+/// hover (a keyboard, a phone, a screen reader).
+pub struct Row {
+    pub label: String,
+    pub count: i64,
+}
+
+/// The table of a daily series, the newest day first.
+pub fn day_rows(points: &[TimeCount]) -> Vec<Row> {
+    rows(points, Step::Day)
+}
+
+/// The table of a series of calendar months, the newest month first.
+pub fn month_rows(points: &[TimeCount]) -> Vec<Row> {
+    rows(points, Step::Month)
+}
+
+fn rows(points: &[TimeCount], step: Step) -> Vec<Row> {
+    points
+        .iter()
+        .rev()
+        .map(|point| Row {
+            label: step.label(point.time),
+            count: point.count,
+        })
+        .collect()
+}
+
+/// One row of the table of the heatmap: an hour of the day and its number for every weekday, Monday first.
+pub struct HourRow {
+    pub label: String,
+    pub counts: [i64; 7],
+}
+
+/// The table of the heatmap. Hours are the rows and weekdays the columns, so that it fits a phone.
+pub fn hour_rows(cells: &[[i64; 24]; 7]) -> Vec<HourRow> {
+    (0..24)
+        .map(|hour| HourRow {
+            label: format!("{hour:02}:00"),
+            counts: cells.map(|day| day[hour]),
+        })
+        .collect()
+}
+
 /// Views by weekday and hour of day: a grid of 7 rows (Monday first) and 24 columns, every cell shaded in one of four levels
 /// by its share of the busiest cell (`c-chart__cell--1` .. `--4`; no level: nothing). Hovering a cell shows `Mon 14:00: 123`.
 /// `weekdays` are the row labels, `unit` follows the hour in the hover text.
@@ -486,6 +530,28 @@ mod tests {
         let area = month_area_chart(&months, "Profiles");
         assert!(area.contains("url(#chart-fill-month)"));
         assert!(!area_chart(&series(&[1, 2]), "x").contains("chart-fill-month"));
+    }
+
+    #[test]
+    fn the_tables_have_the_labels_and_numbers_of_the_charts() {
+        let points = series(&[0, 3, 5]);
+        let svg = area_chart(&points, "Views");
+        let rows = day_rows(&points);
+        let labels: Vec<&str> = rows.iter().map(|row| row.label.as_str()).collect();
+        assert_eq!(labels, ["January 03", "January 02", "January 01"]);
+        for row in &rows {
+            assert!(svg.contains(&format!(">{}: {}<", row.label, row.count)));
+        }
+        assert_eq!(month_rows(&points[..1])[0].label, "Jan 2026");
+        assert!(day_rows(&[]).is_empty());
+
+        let mut cells = [[0; 24]; 7];
+        cells[0][9] = 100;
+        cells[6][9] = 7;
+        let hours = hour_rows(&cells);
+        assert_eq!(hours.len(), 24);
+        assert_eq!(hours[9].label, "09:00");
+        assert_eq!(hours[9].counts, [100, 0, 0, 0, 0, 0, 7]);
     }
 
     #[test]

@@ -29,10 +29,12 @@
           <div class="c-card c-card--roomy c-stack">
             <h3 class="c-card__title">{{ text::STATS_PROFILES_HEADING }}</h3>
             <div class="c-chart-box">{{ profiles_chart|safe }}</div>
+            {{ ui::chart_table(text::STATS_CHART_PROFILES_TITLE, text::STATS_COL_MONTH, text::STATS_PROFILES, profiles_rows) }}
           </div>
           <div class="c-card c-card--roomy c-stack">
             <h3 class="c-card__title">{{ text::STATS_DAILY_HEADING }}</h3>
             <div class="c-chart-box">{{ chart|safe }}</div>
+            {{ ui::chart_table(text::STATS_CHART_TITLE, text::CHART_COL_DAY, text::STATS_COL_NEW, registration_rows) }}
           </div>
         </div>
 
@@ -85,6 +87,7 @@
             <h3 class="c-card__title">{{ text::STATS_HEATMAP_HEADING }}</h3>
             <p class="c-card__text">{{ text::STATS_HEATMAP_TEXT }}</p>
             <div class="c-chart-box">{{ heatmap|safe }}</div>
+            {{ ui::heatmap_table(text::STATS_HEATMAP_TITLE, text::STATS_HEATMAP_COL_HOUR, text::WEEKDAYS_SHORT, heatmap_rows) }}
           </div>
         </div>
 

@@ -242,7 +242,9 @@ struct ProfilePage {
     /// the sign-ups chart: always for the owner, for others only when somebody signed up through the page
     show_referrals: bool,
     views_chart: String,
+    views_rows: Vec<chart::Row>,
     referral_chart: String,
+    referral_rows: Vec<chart::Row>,
     embed_markdown: String,
     embed_html: String,
     /// the `description` of the page; a profile nobody has viewed is `noindex` (`indexable`), as it is not in the sitemap
@@ -326,9 +328,13 @@ struct StatsPage {
     friends: String,
     insights: std::sync::Arc<stats::Insights>,
     chart: String,
+    registration_rows: Vec<chart::Row>,
     profiles_chart: String,
+    profiles_rows: Vec<chart::Row>,
+    /// it has no table of its own: `months` is next to it
     months_chart: String,
     heatmap: String,
+    heatmap_rows: Vec<chart::HourRow>,
     months: Vec<MonthRow>,
     since: String,
     table_total: String,
@@ -575,6 +581,7 @@ async fn profile_page(
     let link = format!("{}/github/{}", crate::env::site_url(), profile.username);
     let alt = format!("{} {}", profile.username, text::PROFILE_BADGE_ALT);
     let guide = guide_view(&state, session.as_ref()).await;
+    let days = chart::sum_per_day(&hours);
     let indexable = counts.total > 0;
     let description = if indexable {
         text::PROFILE_DESCRIPTION
@@ -593,11 +600,10 @@ async fn profile_page(
         is_owner,
         show_charts,
         show_referrals,
-        views_chart: chart::area_chart(
-            &chart::sum_per_day(&hours),
-            text::PROFILE_VIEWS_CHART_TITLE,
-        ),
+        views_chart: chart::area_chart(&days, text::PROFILE_VIEWS_CHART_TITLE),
+        views_rows: chart::day_rows(&days),
         referral_chart: chart::bar_chart(&referrals, text::PROFILE_REFERRAL_CHART_TITLE),
+        referral_rows: chart::day_rows(&referrals),
         embed_markdown: format!("[![{alt}]({image})]({link})"),
         embed_html: format!("<a href=\"{link}\"><img src=\"{image}\" alt=\"{alt}\"></a>"),
         description,
@@ -656,10 +662,12 @@ async fn stats_page(State(state): State<AppState>, headers: HeaderMap) -> Respon
         referrer: 0,
         friends: with_share(totals.joined_through_a_friend, totals.profiles),
         chart: chart::area_chart(points, text::STATS_CHART_TITLE),
+        registration_rows: chart::day_rows(points),
         profiles_chart: chart::month_area_chart(
             &insights.profiles_per_month,
             text::STATS_CHART_PROFILES_TITLE,
         ),
+        profiles_rows: chart::month_rows(&insights.profiles_per_month),
         months_chart: chart::month_bar_chart(&views_by_month, text::STATS_MONTHS_CHART_TITLE),
         heatmap: chart::heatmap(
             &insights.heatmap,
@@ -667,6 +675,7 @@ async fn stats_page(State(state): State<AppState>, headers: HeaderMap) -> Respon
             &text::WEEKDAYS_SHORT,
             text::STATS_HEATMAP_UNIT,
         ),
+        heatmap_rows: chart::hour_rows(&insights.heatmap),
         months,
         since: insights
             .since

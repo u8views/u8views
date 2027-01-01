@@ -30,6 +30,8 @@ struct StyleguidePage {
     area_chart: String,
     bar_chart: String,
     heatmap: String,
+    rows: Vec<chart::Row>,
+    heatmap_rows: Vec<chart::HourRow>,
 }
 
 /// A month of invented counts ending today: the samples of the two charts.
@@ -56,17 +58,20 @@ fn sample_heatmap() -> [[i64; 24]; 7] {
 
 async fn styleguide_page(State(state): State<AppState>, headers: HeaderMap) -> Response {
     let points = sample_points(state.clock.now());
+    let cells = sample_heatmap();
     let mut response = page(StyleguidePage {
         session: current_profile(&state, &headers).await,
         referrer: 0,
         area_chart: chart::area_chart(&points, "Sample: views per day"),
         bar_chart: chart::bar_chart(&points, "Sample: registrations per day"),
         heatmap: chart::heatmap(
-            &sample_heatmap(),
+            &cells,
             "Sample: views by weekday and hour",
             &crate::text::WEEKDAYS_SHORT,
             crate::text::STATS_HEATMAP_UNIT,
         ),
+        rows: chart::day_rows(&points),
+        heatmap_rows: chart::hour_rows(&cells),
     });
     response.headers_mut().insert(
         HeaderName::from_static("x-robots-tag"),

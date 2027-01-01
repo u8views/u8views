@@ -26,6 +26,7 @@
         <div class="c-card c-card--roomy c-stack">
           <h2 class="c-card__title">{{ text::PROFILE_VIEWS_HEADING }}</h2>
           <div class="c-chart-box">{{ views_chart|safe }}</div>
+          {{ ui::chart_table(text::PROFILE_VIEWS_CHART_TITLE, text::CHART_COL_DAY, text::STATS_COL_VIEWS, views_rows) }}
         </div>
         {% endif %}
       </section>
@@ -80,6 +81,7 @@
         <div class="c-card c-card--roomy c-stack">
           <h2 class="c-card__title">{{ text::PROFILE_REFERRAL_HEADING }}</h2>
           <div class="c-chart-box">{{ referral_chart|safe }}</div>
+          {{ ui::chart_table(text::PROFILE_REFERRAL_CHART_TITLE, text::CHART_COL_DAY, text::CHART_COL_SIGNUPS, referral_rows) }}
         </div>
       </section>
       {% endif %}

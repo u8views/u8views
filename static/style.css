@@ -1107,7 +1107,7 @@ textarea.c-input {
 
 /* components/table.css */
 /* Table: <div class="c-table-wrap"><table class="c-table">. The wrapper scrolls sideways on a narrow screen, so the page never does.
-   Modifiers: --dense (smaller cells), --sticky-first (the first column stays while scrolling).
+   Modifiers: --dense (smaller cells), --fit (as wide as its text, for two short columns), --sticky-first (the first column stays while scrolling).
    Cells: .c-table__num (a number: right, tabular), .c-table__empty (the single cell of an empty table). */
 .c-table-wrap {
   overflow-x: auto;
@@ -1154,6 +1154,10 @@ textarea.c-input {
 .c-table--dense th,
 .c-table--dense td {
   padding: var(--space-2) var(--space-3);
+}
+
+.c-table--fit {
+  width: auto;
 }
 
 .c-table--sticky-first th:first-child,
@@ -1779,6 +1783,27 @@ textarea.c-input {
 
 .c-chart__cell--4 {
   fill-opacity: 1;
+}
+
+/* The numbers of a chart as a table: <details class="c-chart-data"><summary class="c-chart-data__toggle">…</summary><div class="c-chart-data__body c-table-wrap">…
+   The hover text of the SVG is for a mouse only; this is for a keyboard, a phone and a screen reader. */
+.c-chart-data {
+  display: block;
+}
+
+.c-chart-data__toggle {
+  display: inline-block;
+  font-size: var(--font-size-sm);
+  color: var(--color-accent);
+  cursor: pointer;
+}
+
+.c-chart-data__toggle:hover {
+  text-decoration: underline;
+}
+
+.c-chart-data__body {
+  margin-top: var(--space-4);
 }
 
 /* components/callout.css */
