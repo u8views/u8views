@@ -1,4 +1,4 @@
 # One compiler for the laptop, CI and (later) the image. `toolchain:` in .github/workflows/ci.yml must name the same version.
 [toolchain]
-channel = "1.100.1"
+channel = "1.101.0"
 components = ["rustfmt", "clippy"]
