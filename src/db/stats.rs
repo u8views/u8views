@@ -149,21 +149,22 @@ pub struct MonthViews {
     /// Unix time of the first day of the month, UTC
     pub month: i64,
     pub views: i64,
-    /// the same with every profile counted up to `CHART_VIEWS_PER_PROFILE`: what the chart shows
+    /// the same with every profile counted up to `CHART_VIEWS_PER_PROFILE`: for the chart and the average per profile
     pub chart_views: i64,
     pub active_profiles: i64,
 }
 
-/// What one profile adds to a month of the chart at most. A script can request one badge millions of times, and the chart would
-/// show that badge instead of the service. Hardly any profile has more in a month (docs/decisions.md, "Counting views").
+/// What one profile adds at most to a month of the chart and to its average. A script can request one badge millions of times,
+/// and both would show that badge instead of the service. Hardly any profile has more in a month (docs/decisions.md, "Counting views").
 pub const CHART_VIEWS_PER_PROFILE: i64 = 10_000;
 
 impl MonthViews {
-    /// Views per active profile, rounded; 0 for a month without views.
+    /// Views per active profile, rounded; 0 for a month without views. From the limited views, like the chart: one flooded
+    /// badge says nothing about the others.
     pub fn per_profile(&self) -> i64 {
         match self.active_profiles {
             0 => 0,
-            profiles => (self.views + profiles / 2) / profiles,
+            profiles => (self.chart_views + profiles / 2) / profiles,
         }
     }
 }
@@ -619,5 +620,11 @@ mod tests {
         assert_eq!(month(0, 0).per_profile(), 0);
         assert_eq!(month(10, 4).per_profile(), 3);
         assert_eq!(month(9, 4).per_profile(), 2);
+        // the average is of the limited views, not of all of them
+        let flooded = MonthViews {
+            views: 2_300_040,
+            ..month(10_040, 2)
+        };
+        assert_eq!(flooded.per_profile(), 5_020);
     }
 }

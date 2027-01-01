@@ -111,7 +111,7 @@ pub const STATS_OVER_10000: &str = "Profiles with 10000+ views";
 pub const STATS_MONTHS_HEADING: &str = "Views per month";
 pub const STATS_MONTHS_CHART_TITLE: &str = "Views per month, all time";
 /// The number is `CHART_VIEWS_PER_PROFILE` (src/db/stats.rs).
-pub const STATS_MONTHS_NOTE: &str = "In the chart one profile adds at most 10,000 views a month, so that a script that loads a single badge does not hide everybody else. The table has all the views. The current month is not over yet.";
+pub const STATS_MONTHS_NOTE: &str = "One profile adds at most 10,000 views a month to the chart and to the views per profile, so that a script that loads a single badge does not hide everybody else. The Views column has all the views. The current month is not over yet.";
 pub const STATS_COL_MONTH: &str = "Month";
 pub const STATS_COL_VIEWS: &str = "Views";
 pub const STATS_COL_ACTIVE: &str = "Active profiles";

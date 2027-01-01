@@ -30,8 +30,9 @@ How it is deployed: [deploy.md](deploy.md).
 - An `.svg` answers with a badge for errors too: "profile not found" has the status **200**, because Camo replaces everything but 2xx. A
   database failure is 500. The `.json` answers 404 and 500 with `error_message`.
 - Every view stays counted, also the automated ones: in July 2025 one profile got 2.3M in two weeks, and we cannot tell who sent them. Only
-  the monthly chart of `/stats` takes at most 10 000 views a month from one profile (`CHART_VIEWS_PER_PROFILE`), or that month would
-  flatten the others. Leaving out the top 5 profiles was worse: it took 10 to 28% from a usual month and kept the other spikes.
+  the monthly chart of `/stats` and the views per profile in its table take at most 10 000 views a month from one profile
+  (`CHART_VIEWS_PER_PROFILE`), or that month would flatten the others and its average would describe nobody. The views in the table are
+  all of them. Leaving out the top 5 profiles was worse: it took 10 to 28% from a usual month and kept the other spikes.
 - Another provider needs research first: does it have an image proxy, and with what `User-Agent`?
 
 ## Sign-in

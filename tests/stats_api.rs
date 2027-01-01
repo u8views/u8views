@@ -313,7 +313,7 @@ async fn a_warmed_cache_answers_without_the_database(pool: PgPool) {
 }
 
 #[sqlx::test]
-async fn one_flooded_badge_does_not_flatten_the_chart_and_stays_in_the_table(pool: PgPool) {
+async fn one_flooded_badge_is_limited_in_the_chart_and_the_average_only(pool: PgPool) {
     const LIMIT: i64 = u8views::db::stats::CHART_VIEWS_PER_PROFILE;
     let site = Site::new(pool);
     let anna = site.join("anna", None, OCTOBER).await;
@@ -338,7 +338,8 @@ async fn one_flooded_badge_does_not_flatten_the_chart_and_stays_in_the_table(poo
     let body = site.stats().await;
     assert!(body.contains(&format!("<title>Oct 2026: {}</title>", LIMIT + 40)));
     assert!(body.contains(&format!("<title>Nov 2026: {LIMIT}</title>")));
-    assert_eq!(month_row(&body, "Oct 2026")[..2], ["2300040", "2"]);
+    // all the views are in the table, the average per profile is limited like the chart: (LIMIT + 40) / 2
+    assert_eq!(month_row(&body, "Oct 2026")[..3], ["2300040", "2", "5020"]);
     // the page names the limit
     assert!(u8views::text::STATS_MONTHS_NOTE.contains("10,000") && LIMIT == 10_000);
 }
