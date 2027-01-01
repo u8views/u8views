@@ -1,0 +1,92 @@
+# Same checks as `just verify`: env file, fmt, clippy, tests, .sqlx cache, cargo-deny, Claude Code hook tests, migrations, static/.
+# Draft pull requests are skipped; marking one "Ready for review" starts the run.
+name: CI
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["docs/**", "**/*.md"]
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths-ignore: ["docs/**", "**/*.md"]
+  # weekly advisories check: a new RUSTSEC entry against a dependency already in production
+  schedule:
+    - cron: "17 5 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    name: fmt · clippy · test
+    if: github.event_name != 'schedule' && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # the compiler version is the `toolchain:` input (same as rust-toolchain.toml)
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec
+        with:
+          toolchain: "1.100.1"
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+      # #[sqlx::test] needs PostgreSQL; the queries themselves are checked against the committed .sqlx cache
+      # the development override publishes postgres on 127.0.0.1:5432; env.example is the reference env file
+      - run: docker compose -f docker-compose.yml -f docker-compose.development.override.yml --env-file env.example up -d --wait postgres
+      - run: cargo test
+        env:
+          DATABASE_URL: postgresql://u8views:u8views_local_password@127.0.0.1:5432/u8views
+          SQLX_OFFLINE: "true"
+      # .sqlx/ has every query and no stale one (`just check-sqlx`). The version is the one of the Dockerfile; rust-cache keeps the binary
+      - run: cargo install sqlx-cli --locked --version 0.9.1 --no-default-features --features postgres
+      - run: sqlx migrate run --source migrations && cargo sqlx prepare --check -- --all-targets
+        env:
+          DATABASE_URL: postgresql://u8views:u8views_local_password@127.0.0.1:5432/u8views
+          SQLX_OFFLINE: "false"
+
+  deny:
+    name: cargo deny
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
+        with:
+          command: ${{ github.event_name == 'schedule' && 'check advisories' || 'check' }}
+
+  files:
+    name: env.example · static · scripts
+    if: github.event_name != 'schedule' && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: bash scripts/just/env-check.sh
+      - run: scripts/fe-sync.sh check
+      - run: python3 -B -I -m unittest discover -s scripts/tests -p 'test_*.py'
+
+  hooks:
+    name: Claude Code hooks
+    if: github.event_name != 'schedule' && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: python3 -B -I -m unittest discover -s .claude/hooks -p 'test_*.py'
+
+  migrations:
+    name: migrations check
+    if: github.event_name != 'schedule' && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: docker compose --env-file env.example up -d --wait postgres
+      - run: scripts/migrations-check.sh
+        env:
+          COMPOSE: docker compose --env-file env.example

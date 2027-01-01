@@ -1,0 +1,81 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT p.id AS id, p.username AS username, c.counter_state AS \"counter_state: CounterState\"\n        FROM profile_readme_checks AS c\n            INNER JOIN profiles AS p ON p.id = c.profile_id\n        WHERE p.provider = $1\n          AND p.deletion_requested_at IS NULL\n          AND c.next_check_at <= $2\n        ORDER BY (c.checked_at IS NULL) DESC,\n                 CASE WHEN c.checked_at IS NULL THEN p.created_at END DESC,\n                 c.next_check_at ASC,\n                 p.id ASC\n        LIMIT $3\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "profiles",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "username",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "profiles",
+            "name": "username"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "counter_state: CounterState",
+        "type_info": {
+          "Custom": {
+            "name": "readme_counter_state",
+            "kind": {
+              "Enum": [
+                "unknown",
+                "absent",
+                "present",
+                "removed"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "profile_readme_checks",
+            "name": "counter_state"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        {
+          "Custom": {
+            "name": "git_provider",
+            "kind": {
+              "Enum": [
+                "github",
+                "gitlab",
+                "codeberg",
+                "gitea_com",
+                "bitbucket",
+                "sourcehut",
+                "gitee"
+              ]
+            }
+          }
+        },
+        "Timestamptz",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "154bb10a67e197f8a3d41e86d5a0370de5a21ad82766fafbb8feb0d6691cbf91"
+}

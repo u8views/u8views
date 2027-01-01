@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        WITH locked AS (\n            SELECT c.profile_id AS profile_id\n            FROM profile_view_counters AS c\n            WHERE c.profile_id = $1\n            FOR UPDATE\n        )\n        INSERT INTO profile_hourly_views (profile_id, hour, views)\n        SELECT l.profile_id, $2::TIMESTAMPTZ, 1\n        FROM locked AS l\n        ON CONFLICT (profile_id, hour) DO UPDATE SET views = profile_hourly_views.views + 1\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b73e3deec8b67c98cb824f3c85feba0d56b7b03b0c2a23d3b114e992e8eac78b"
+}

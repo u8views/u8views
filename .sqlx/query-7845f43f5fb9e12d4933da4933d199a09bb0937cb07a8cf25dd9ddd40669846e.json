@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT c.profile_id AS profile_id\n        FROM profile_view_counters AS c\n        WHERE c.profile_id = ANY ($1)\n          AND c.windows_hour < $2\n        FOR NO KEY UPDATE SKIP LOCKED\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "profile_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "profile_view_counters",
+            "name": "profile_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8Array",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "7845f43f5fb9e12d4933da4933d199a09bb0937cb07a8cf25dd9ddd40669846e"
+}

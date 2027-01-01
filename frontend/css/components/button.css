@@ -1,0 +1,141 @@
+/* Button: <button> or <a>. Variants: (default) primary, --secondary, --danger, --ghost. Sizes: --sm, (default), --lg.
+   States: :hover, :active, :focus-visible (global ring), [disabled] / [aria-disabled="true"], .is-loading. */
+.c-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: var(--space-2) var(--space-4);
+  font-family: inherit;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-normal);
+  text-align: center;
+  text-decoration: none;
+  color: var(--color-text-on-action);
+  background: var(--color-action);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: background-color var(--duration-fast), border-color var(--duration-fast);
+}
+
+/* regular weight: a quiet control (the theme switch) */
+.c-button--quiet {
+  font-weight: var(--font-weight-regular);
+}
+
+.c-button__icon {
+  flex: none;
+}
+
+/* the icons are dark glyphs: on a light button they are inverted in the dark theme */
+.c-button--secondary .c-button__icon,
+.c-button--ghost .c-button__icon {
+  filter: var(--icon-filter);
+}
+
+/* compact: below 480 px only the icon stays, the label is for screen readers */
+@media (max-width: 479px) {
+  .c-button--compact {
+    padding: var(--space-2);
+  }
+
+  .c-button--compact .c-button__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+.c-button[hidden] {
+  display: none;
+}
+
+.c-button:hover {
+  background: var(--color-action-hover);
+}
+
+.c-button:active {
+  background: var(--color-action-active);
+}
+
+.c-button--secondary {
+  color: var(--color-text);
+  background: var(--color-bg-surface);
+}
+
+.c-button--secondary:hover {
+  background: var(--color-bg-hover);
+}
+
+.c-button--secondary:active {
+  background: var(--color-bg-inset);
+}
+
+.c-button--danger {
+  background: var(--color-danger-solid);
+  border-color: var(--color-danger-solid);
+}
+
+.c-button--danger:hover,
+.c-button--danger:active {
+  background: var(--color-danger-solid);
+  filter: brightness(0.9);
+}
+
+.c-button--ghost {
+  color: var(--color-accent);
+  background: transparent;
+  border-color: transparent;
+}
+
+.c-button--ghost:hover,
+.c-button--ghost:active {
+  background: var(--color-bg-hover);
+}
+
+.c-button--sm {
+  min-height: 32px;
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--font-size-sm);
+}
+
+.c-button--lg {
+  min-height: 48px;
+  padding: var(--space-3) var(--space-6);
+  font-size: var(--font-size-lg);
+}
+
+.c-button[disabled],
+.c-button[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.c-button.is-loading {
+  cursor: progress;
+  pointer-events: none;
+}
+
+.c-button.is-loading:after {
+  content: "";
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: c-spin 0.8s linear infinite;
+}
+
+@keyframes c-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

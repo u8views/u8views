@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block meta %}{{ ui::page_meta(notice.heading ~ ": " ~ text::SITE_NAME, text::INDEX_DESCRIPTION) }}{% endblock %}
+{% block content %}
+    <div class="c-page">
+      <section class="c-stack c-stack--lg">
+        <div class="c-page-header">
+          <div>
+            <h1 class="c-page-header__title">{{ notice.heading }}</h1>
+            <p class="c-page-header__text">{{ notice.text }}</p>
+          </div>
+        </div>
+        <p><a href="{{ notice.href }}" class="c-button c-button--lg">{{ notice.action }}</a></p>
+      </section>
+    </div>
+{% endblock %}

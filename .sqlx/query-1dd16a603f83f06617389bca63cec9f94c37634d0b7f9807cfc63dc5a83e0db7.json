@@ -1,0 +1,44 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        UPDATE profile_readme_checks\n        SET repo_state    = $2,\n            counter_state = $3,\n            first_seen_at = CASE WHEN $4 = TRUE THEN COALESCE(first_seen_at, $5) ELSE first_seen_at END,\n            last_seen_at  = CASE WHEN $4 = TRUE THEN $5 ELSE last_seen_at END,\n            checked_at    = $5,\n            next_check_at = $6,\n            readme_branch = $7,\n            readme_path   = $8\n        WHERE profile_id = $1\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        {
+          "Custom": {
+            "name": "profile_repo_state",
+            "kind": {
+              "Enum": [
+                "unknown",
+                "missing",
+                "exists"
+              ]
+            }
+          }
+        },
+        {
+          "Custom": {
+            "name": "readme_counter_state",
+            "kind": {
+              "Enum": [
+                "unknown",
+                "absent",
+                "present",
+                "removed"
+              ]
+            }
+          }
+        },
+        "Bool",
+        "Timestamptz",
+        "Timestamptz",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "1dd16a603f83f06617389bca63cec9f94c37634d0b7f9807cfc63dc5a83e0db7"
+}

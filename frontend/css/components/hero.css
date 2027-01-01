@@ -1,0 +1,54 @@
+/* Hero: the dark block at the top of the home page: the title, a line of text and one button (secondary on this background). */
+.c-hero {
+  padding: var(--space-6) var(--space-4);
+  color: var(--color-inverse-text);
+  background: var(--color-action);
+  border-radius: var(--radius-lg);
+}
+
+.c-hero__title {
+  margin: 0 0 var(--space-4);
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-medium);
+  line-height: 110%;
+}
+
+.c-hero__text {
+  margin: 0 0 var(--space-7);
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-normal);
+  color: var(--color-inverse-text-muted);
+}
+
+/* a line of reassurance under the action */
+.c-hero__note {
+  margin: var(--space-4) 0 0;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-normal);
+  color: var(--color-inverse-text-muted);
+}
+
+/* the action fills the block on a phone */
+.c-hero > .c-button {
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .c-hero > .c-button {
+    width: auto;
+  }
+
+  .c-hero {
+    padding: 48px var(--space-7);
+  }
+
+  .c-hero__title {
+    font-size: var(--font-size-6xl);
+    line-height: 110%;
+  }
+
+  .c-hero__text {
+    margin-bottom: 88px;
+    font-size: var(--font-size-xl);
+  }
+}

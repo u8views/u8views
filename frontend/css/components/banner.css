@@ -1,0 +1,47 @@
+/* Banner: a card with a picture, a short text and one action (the charity block). The action drops under the text on a phone. */
+.c-banner {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-5);
+  padding: var(--space-5) var(--space-4);
+  color: var(--color-text);
+  background: var(--color-bg-surface);
+  border-radius: var(--radius-lg);
+}
+
+.c-banner__figure {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  margin: 0;
+}
+
+.c-banner__text {
+  font-size: var(--font-size-md);
+  line-height: var(--line-height-normal);
+}
+
+@media (min-width: 768px) {
+  .c-banner {
+    flex-direction: row;
+    align-items: center;
+    padding: var(--space-5) var(--space-7);
+  }
+
+  .c-banner__figure {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-5);
+  }
+
+  .c-banner__text {
+    font-size: var(--font-size-lg);
+  }
+
+  .c-banner > .c-button {
+    flex: none;
+    margin-left: auto;
+  }
+}

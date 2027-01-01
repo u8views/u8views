@@ -1,0 +1,72 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT c.windows_hour AS windows_hour,\n               c.total_views  AS total,\n               CASE WHEN c.windows_hour = $2 THEN c.hour_views  ELSE COALESCE(s.hour_views, 0)::BIGINT  END AS \"hour!\",\n               CASE WHEN c.windows_hour = $2 THEN c.day_views   ELSE COALESCE(s.day_views, 0)::BIGINT   END AS \"day!\",\n               CASE WHEN c.windows_hour = $2 THEN c.week_views  ELSE COALESCE(s.week_views, 0)::BIGINT  END AS \"week!\",\n               CASE WHEN c.windows_hour = $2 THEN c.month_views ELSE COALESCE(s.month_views, 0)::BIGINT END AS \"month!\"\n        FROM profile_view_counters AS c\n            LEFT JOIN LATERAL (SELECT SUM(h.views) FILTER (WHERE h.hour >= $2) AS hour_views,\n                                      SUM(h.views) FILTER (WHERE h.hour >= $3) AS day_views,\n                                      SUM(h.views) FILTER (WHERE h.hour >= $4) AS week_views,\n                                      SUM(h.views)                             AS month_views\n                               FROM profile_hourly_views AS h\n                               WHERE h.profile_id = c.profile_id\n                                 AND h.hour >= $5\n                                 AND c.windows_hour <> $2) AS s ON TRUE\n        WHERE c.profile_id = $1\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "windows_hour",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "profile_view_counters",
+            "name": "windows_hour"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "total",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "profile_view_counters",
+            "name": "total_views"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "hour!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "day!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "week!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "month!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Timestamptz",
+        "Timestamptz",
+        "Timestamptz",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "44af4105fc451843c68e96e93370202f7d76fb7d3cd3fe0398d489413b1c6b16"
+}

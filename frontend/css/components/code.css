@@ -1,0 +1,27 @@
+/* Code: a block of code or a value (.c-code); Diff: one <span class="c-diff__line"> per line, --added / --removed for the marked ones. */
+.c-code {
+  display: block;
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-normal);
+  color: var(--color-text);
+  background: var(--color-bg-inset);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.c-diff__line {
+  display: block;
+  white-space: pre;
+}
+
+.c-diff__line--added {
+  background: var(--color-success-bg);
+}
+
+.c-diff__line--removed {
+  background: var(--color-danger-bg);
+}

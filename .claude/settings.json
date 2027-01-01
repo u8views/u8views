@@ -1,0 +1,94 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(just verify)",
+      "Bash(just fmt)",
+      "Bash(just fmt-check)",
+      "Bash(just check)",
+      "Bash(just clippy)",
+      "Bash(just test)",
+      "Bash(just test *)",
+      "Bash(just deny)",
+      "Bash(just hooks-test)",
+      "Bash(just db-up)",
+      "Bash(just db-down)",
+      "Bash(just run)",
+      "Bash(just dev-build)",
+      "Bash(just migrations-check)",
+      "Bash(just sqlx-prepare)",
+      "Bash(just migrate-up)",
+      "Bash(just db-seed)",
+      "Bash(just env-up)",
+      "Bash(just status)",
+      "Bash(just restart-all)",
+      "Bash(just fe-sync)",
+      "Bash(just fe-check)",
+      "Bash(git status)",
+      "Bash(git status *)",
+      "Bash(git diff)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git show *)",
+      "Bash(git blame *)"
+    ],
+    "deny": [
+      "Bash(git commit:*)",
+      "Bash(git push:*)",
+      "Bash(git reset:*)",
+      "Bash(git clean:*)",
+      "Bash(git rebase:*)",
+      "Bash(git checkout:*)",
+      "Bash(git stash:*)",
+      "Bash(rm -rf:*)",
+      "Bash(sudo:*)",
+      "Bash(just db-reset:*)",
+      "Bash(just db-wipe:*)",
+      "Bash(just deploy:*)",
+      "Bash(just rollback:*)",
+      "Bash(docker system prune:*)",
+      "Bash(docker volume rm:*)",
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./.production.env)",
+      "Read(./secrets/**)",
+      "Read(**/*.pem)",
+      "Read(**/*.key)",
+      "Edit(./.env*)",
+      "Edit(./.production.env)",
+      "Edit(./secrets/**)",
+      "Edit(**/*.pem)",
+      "Edit(**/*.key)",
+      "Read(~/.ssh/**)",
+      "Edit(~/.ssh/**)",
+      "Bash(cat ~/.ssh/*)",
+      "Bash(ssh-add:*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-bash.py\"" }
+        ]
+      },
+      {
+        "matcher": "Read|Edit|Write|NotebookEdit|Grep|Glob|Bash",
+        "hooks": [
+          { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-secrets.py\"" }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR/.claude/hooks/rustfmt-file.sh\"" }
+        ]
+      }
+    ]
+  },
+  "enabledPlugins": {
+    "rust-analyzer-lsp@claude-plugins-official": true
+  }
+}

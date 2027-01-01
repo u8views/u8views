@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block meta %}{{ ui::page_meta(text::NOT_FOUND_TITLE, text::INDEX_DESCRIPTION) }}{% endblock %}
+{% block content %}
+    <div class="c-page">
+      <section class="c-stack c-stack--lg">
+        <div class="c-page-header">
+          <div>
+            <h1 class="c-page-header__title">{{ text::NOT_FOUND_HEADING }}</h1>
+            <p class="c-page-header__text">{{ text::NOT_FOUND_TEXT }}</p>
+          </div>
+        </div>
+        <p><a href="/" class="c-button c-button--lg">{{ text::NOT_FOUND_HOME }}</a></p>
+      </section>
+    </div>
+{% endblock %}

@@ -1,0 +1,17 @@
+# Local development only: production uses docker-compose.yml without this file (the justfile `compose` adds it when ENVIRONMENT=development).
+services:
+  postgres:
+    # Production restarts it after a reboot; a laptop does not need that
+    restart: "no"
+    ports:
+      - "127.0.0.1:5432:5432"
+
+  caddy:
+    restart: "no"
+    # the production hardening (read-only root) is for the server, not for the laptop
+    read_only: false
+    ports: !override
+      # not 80: a laptop often has something on it; the service used to answer on 8080 before Caddy was there
+      - "127.0.0.1:8080:80"
+    volumes:
+      - ./Caddyfile.development:/etc/caddy/Caddyfile:ro

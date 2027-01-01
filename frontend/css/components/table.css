@@ -1,0 +1,68 @@
+/* Table: <div class="c-table-wrap"><table class="c-table">. The wrapper scrolls sideways on a narrow screen, so the page never does.
+   Modifiers: --dense (smaller cells), --sticky-first (the first column stays while scrolling).
+   Cells: .c-table__num (a number: right, tabular), .c-table__empty (the single cell of an empty table). */
+.c-table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.c-table {
+  width: 100%;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-normal);
+  border-collapse: collapse;
+}
+
+.c-table caption {
+  padding: var(--space-3) var(--space-4);
+  text-align: left;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+}
+
+.c-table th,
+.c-table td {
+  padding: var(--space-3) var(--space-4);
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.c-table th {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-muted);
+}
+
+.c-table tbody tr:last-child th,
+.c-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.c-table tbody tr:hover {
+  background: var(--color-bg-hover);
+}
+
+.c-table--dense th,
+.c-table--dense td {
+  padding: var(--space-2) var(--space-3);
+}
+
+.c-table--sticky-first th:first-child,
+.c-table--sticky-first td:first-child {
+  position: sticky;
+  left: 0;
+  background: var(--color-bg-surface);
+}
+
+.c-table td.c-table__num,
+.c-table th.c-table__num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.c-table td.c-table__empty {
+  padding: var(--space-6) var(--space-4);
+  text-align: center;
+  color: var(--color-text-muted);
+}

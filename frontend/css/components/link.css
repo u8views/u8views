@@ -1,0 +1,13 @@
+/* Link: an inline link in text, a table or a toolbar. Variants: (default) accent, --muted (secondary links next to a value). */
+.c-link {
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+.c-link:hover {
+  text-decoration: underline;
+}
+
+.c-link--muted {
+  color: var(--color-text-muted);
+}

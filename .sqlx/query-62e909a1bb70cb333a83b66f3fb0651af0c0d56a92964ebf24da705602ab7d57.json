@@ -1,0 +1,31 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT g.day AS \"day!\",\n               COALESCE(c.registrations, 0)::BIGINT AS \"registrations!\"\n        FROM GENERATE_SERIES($1::TIMESTAMPTZ, $2::TIMESTAMPTZ, '1 day'::INTERVAL) AS g (day)\n            LEFT JOIN (SELECT DATE_TRUNC('day', p.created_at AT TIME ZONE 'UTC') AT TIME ZONE 'UTC' AS day,\n                              COUNT(*) AS registrations\n                       FROM profiles AS p\n                       WHERE p.created_at >= $1\n                       GROUP BY 1) AS c ON c.day = g.day\n        ORDER BY g.day\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "day!",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "registrations!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Timestamptz",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "62e909a1bb70cb333a83b66f3fb0651af0c0d56a92964ebf24da705602ab7d57"
+}

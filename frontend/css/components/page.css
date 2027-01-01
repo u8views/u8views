@@ -1,0 +1,92 @@
+/* Page header (h1, a description, actions) and Section (h2). The sizes follow the scale: h1 32 / 48, h2 24 / 32, card title 22. */
+.c-page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin: var(--space-6) 0;
+}
+
+.c-page-header__title {
+  margin: 0;
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-tight);
+}
+
+.c-page-header__title--strong {
+  font-weight: var(--font-weight-semibold);
+}
+
+.c-page-header__text {
+  margin: var(--space-2) 0 0;
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-normal);
+  color: var(--color-text-subtle);
+}
+
+.c-page-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.c-section {
+  margin: var(--space-7) 0;
+}
+
+.c-section__title {
+  margin: 0 0 var(--space-4);
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-tight);
+}
+
+/* a line under the section title */
+.c-section__text {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-normal);
+  color: var(--color-text-muted);
+}
+
+/* in a stack the gap is the spacing: the title and the header add none of their own */
+.c-stack > .c-section__title,
+.c-stack > .c-page-header {
+  margin: 0;
+}
+
+/* a section title with a line under it */
+.c-section__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.c-section__head > .c-section__title {
+  margin: 0;
+}
+
+/* a public page: its sections one under another with generous gaps (104 between them from 768 px) */
+.c-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-7);
+  padding: var(--space-5) 0 var(--space-7);
+}
+
+@media (min-width: 768px) {
+  .c-page {
+    gap: var(--space-9);
+    padding: var(--space-8) 0 var(--space-9);
+  }
+
+  .c-page-header__title {
+    font-size: var(--font-size-5xl);
+  }
+
+  .c-section__title {
+    font-size: var(--font-size-3xl);
+  }
+}

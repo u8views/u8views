@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block meta %}{{ ui::page_meta(text::PRIVACY_TITLE, text::PRIVACY_DESCRIPTION) }}{% endblock %}
+{% block robots %}{% endblock %}
+{% block canonical %}<link rel="canonical" href="{{ crate::env::site_url() }}/privacy">
+<meta property="og:url" content="{{ crate::env::site_url() }}/privacy">{% endblock %}
+{% block body_attrs %}{% if let Some(me) = session %} data-session-profile-username="{{ me.username }}"{% endif %}{% endblock %}
+{% block content %}
+    <div class="c-page">
+      <section class="c-stack c-stack--lg">
+        <div class="c-page-header">
+          <div>
+            <h1 class="c-page-header__title">{{ text::PRIVACY_HEADING }}</h1>
+            <p class="c-page-header__text">{{ text::PRIVACY_UPDATED }}</p>
+          </div>
+        </div>
+        {% for section in privacy %}
+        <div class="c-card c-card--roomy c-stack">
+          <h2 class="c-card__title">{{ section.0 }}</h2>
+          {% for paragraph in section.1 %}<p class="c-card__text">{{ paragraph }}</p>
+          {% endfor %}
+        </div>
+        {% endfor %}
+        <div class="c-card c-card--roomy c-stack">
+          <h2 class="c-card__title">{{ text::PRIVACY_CONTACT_HEADING }}</h2>
+          <p class="c-card__text">{{ text::PRIVACY_CONTACT_TEXT }}</p>
+          <p><a href="mailto:{{ text::PRIVACY_EMAIL }}" class="c-link">{{ text::PRIVACY_EMAIL }}</a></p>
+        </div>
+      </section>
+    </div>
+{% endblock %}

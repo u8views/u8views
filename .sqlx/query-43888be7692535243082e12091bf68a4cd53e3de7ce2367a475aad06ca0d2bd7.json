@@ -1,0 +1,32 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT g.day AS \"day!\",\n               COALESCE(c.referrals, 0)::BIGINT AS \"referrals!\"\n        FROM GENERATE_SERIES($2::TIMESTAMPTZ, $3::TIMESTAMPTZ, '1 day'::INTERVAL) AS g (day)\n            LEFT JOIN (SELECT DATE_TRUNC('day', p.created_at AT TIME ZONE 'UTC') AT TIME ZONE 'UTC' AS day,\n                              COUNT(*) AS referrals\n                       FROM profile_referrals AS r\n                       INNER JOIN profiles AS p ON p.id = r.referred_profile_id\n                       WHERE r.referrer_profile_id = $1\n                         AND p.created_at >= $2\n                       GROUP BY 1) AS c ON c.day = g.day\n        ORDER BY g.day\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "day!",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "referrals!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Timestamptz",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "43888be7692535243082e12091bf68a4cd53e3de7ce2367a475aad06ca0d2bd7"
+}

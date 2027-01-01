@@ -1,0 +1,48 @@
+# cargo-deny: known vulnerabilities (RustSec), licenses, duplicates and sources. Run: `just deny` (part of `just verify`).
+[graph]
+targets = ["x86_64-unknown-linux-musl", "x86_64-unknown-linux-gnu"]
+all-features = false
+
+[advisories]
+version = 2
+yanked = "deny"
+# Every ignore needs a reason and a review date.
+ignore = []
+
+[licenses]
+version = 2
+# permissive only; copyleft (GPL/AGPL/LGPL) must not enter the tree
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "BSD-3-Clause",
+    "ISC",
+    "Unicode-3.0",
+    "Zlib",
+]
+confidence-threshold = 0.8
+
+[licenses.private]
+ignore = true
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+highlight = "all"
+# Duplicates we cannot remove: the other copy is pulled by a dependency. Pinned to the exact version, so an entry stops matching
+# (and shows up again as a warning) when the tree changes. Review at the next dependency update.
+skip = [
+    { crate = "base64@0.23.1", reason = "hyper-util (reqwest); sqlx and this crate use 0.22" },
+    { crate = "hashbrown@0.17.2", reason = "indexmap; sqlx-core uses 0.15" },
+    { crate = "syn@2.0.119", reason = "sqlx macros; everything else uses 3.x (build time only)" },
+]
+deny = [
+    { crate = "openssl", reason = "rustls only" },
+    { crate = "openssl-sys", reason = "rustls only" },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []

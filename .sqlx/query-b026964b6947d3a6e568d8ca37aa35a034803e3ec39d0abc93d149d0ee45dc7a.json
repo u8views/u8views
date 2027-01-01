@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        UPDATE sessions AS s\n        SET reauthed_at = $2\n        WHERE s.sid_hash = $1\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Bytea",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b026964b6947d3a6e568d8ca37aa35a034803e3ec39d0abc93d149d0ee45dc7a"
+}

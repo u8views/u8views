@@ -1,0 +1,69 @@
+{#- Components with markup that is worth writing once (design system, docs/design-system.md §4). The CSS is in frontend/css/components/.
+    Import (inside the block that uses it): {% import "components/ui.html" as ui %}, call: {{ ui::badge("success", label) }}. The text is passed in (it comes from src/text.rs). -#}
+
+{#- The title and the description of a page, for the page itself and for the preview of a shared link (`og:*`). Every page calls it in the block `meta`. -#}
+{% macro page_meta(title, description) %}<title>{{ title }}</title>
+<meta name="description" content="{{ description }}">
+<meta property="og:title" content="{{ title }}">
+<meta property="og:description" content="{{ description }}">{% endmacro %}
+
+{#- Badge. variant: "" (neutral), "success", "warning", "danger", "info". -#}
+{% macro badge(variant, label) %}<span class="c-badge{% if variant != "" %} c-badge--{{ variant }}{% endif %}">{{ label }}</span>{% endmacro %}
+
+{#- Alert. variant: "" (neutral), "success", "warning", "danger", "info"; role: "alert" for danger, otherwise "status"; title may be "". -#}
+{% macro alert(variant, role, title, message) %}<div class="c-alert{% if variant != "" %} c-alert--{{ variant }}{% endif %}" role="{{ role }}">{% if title != "" %}<p class="c-alert__title">{{ title }}</p>{% endif %}<p class="c-alert__text">{{ message }}</p></div>{% endmacro %}
+
+{#- Stat. change: "" or a text like "+12%"; change_variant: "", "up" or "down". -#}
+{% macro stat(value, label, change, change_variant) %}<div class="c-stat"><span class="c-stat__value">{{ value }}</span><span class="c-stat__label">{{ label }}</span>{% if change != "" %}<span class="c-stat__change{% if change_variant != "" %} c-stat__change--{{ change_variant }}{% endif %}">{{ change }}</span>{% endif %}</div>{% endmacro %}
+
+{#- Counter: the "Views per day | 17" pill. Put several in <div class="c-counters">. -#}
+{% macro counter(label, value) %}<span class="c-counter"><span class="c-counter__label">{{ label }}</span><span class="c-counter__value">{{ value }}</span></span>{% endmacro %}
+
+{#- The menu of the signed-in user (the avatar; the profile, the GitHub page, sign out: a POST with the CSRF token of the session). The text comes from src/text.rs. -#}
+{% macro user_menu(username, provider_user_id, csrf) %}<details class="c-menu">
+  <summary class="c-menu__toggle"><img class="c-avatar" src="{{ crate::web::pages::avatar_url(&provider_user_id, 48) }}" width="48" height="48" alt="{{ username }}"></summary>
+  <div class="c-menu__panel">
+    <div class="c-menu__profile">
+      <img class="c-avatar" src="{{ crate::web::pages::avatar_url(&provider_user_id, 48) }}" width="48" height="48" alt="">
+      <div class="c-menu__profile-info">
+        <div class="c-menu__name">{{ username }}</div>
+        <a href="/github/{{ username }}" class="c-iconlink"><img class="c-iconlink__icon" src="{{ crate::web::pages::asset_url("img/brand/logo-mark.svg") }}" width="24" height="24" alt=""><span class="c-iconlink__text">{{ crate::env::site_host() }}/github/{{ username }}</span></a>
+        <a href="https://github.com/{{ username }}" class="c-iconlink"><img class="c-iconlink__icon" src="{{ crate::web::pages::asset_url("img/icons/github.svg") }}" width="24" height="24" alt=""><span class="c-iconlink__text">github.com/{{ username }}</span></a>
+      </div>
+    </div>
+    <form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit" class="c-menu__item"><img class="c-button__icon" src="{{ crate::web::pages::asset_url("img/icons/log-out.svg") }}" width="24" height="24" alt="">{{ text::NAV_SIGN_OUT }}</button></form>
+  </div>
+</details>{% endmacro %}
+
+{#- A text of several lines to copy (line breaks kept), as high as the text. -#}
+{% macro snippet_box(heading, code) %}<div class="c-copy c-copy--compact">
+  <h3 class="c-copy__title">{{ heading }}</h3>
+  <div class="c-copy__box">
+    <pre class="c-copy__text c-copy__text--pre js-code-for-copy">{{ code }}</pre>
+    <button type="button" class="c-copy__button js-copy-code-button" aria-label="{{ text::PROFILE_COPY_ALT }}">
+      <img src="{{ crate::web::pages::asset_url("img/icons/copy.svg") }}" width="24" height="24" alt="" class="c-copy__icon js-copy-code-check">
+      <img src="{{ crate::web::pages::asset_url("img/icons/check.svg") }}" width="24" height="24" alt="" class="c-copy__icon c-copy__done js-copy-code-done">
+    </button>
+  </div>
+</div>{% endmacro %}
+
+{#- A code box with a copy button (the script is frontend/js/guide.js). The title and the code come from the page. -#}
+{% macro copy_box(title, code) %}<div class="c-copy">
+  <h3 class="c-copy__title">{{ title }}</h3>
+  <div class="c-copy__box">
+    <p class="c-copy__text js-code-for-copy">{{ code }}</p>
+    <button type="button" class="c-copy__button js-copy-code-button" aria-label="{{ text::PROFILE_COPY_ALT }}">
+      <img src="{{ crate::web::pages::asset_url("img/icons/copy.svg") }}" width="24" height="24" alt="" class="c-copy__icon js-copy-code-check">
+      <img src="{{ crate::web::pages::asset_url("img/icons/check.svg") }}" width="24" height="24" alt="" class="c-copy__icon c-copy__done js-copy-code-done">
+    </button>
+  </div>
+</div>{% endmacro %}
+
+
+{#- The same box for a visitor: the code is a blurred placeholder (c-copy--locked), not selectable, hidden from screen readers; no copy button. -#}
+{% macro locked_copy_box(title, code) %}<div class="c-copy c-copy--locked">
+  <h3 class="c-copy__title">{{ title }}</h3>
+  <div class="c-copy__box">
+    <p class="c-copy__text" aria-hidden="true">{{ code }}</p>
+  </div>
+</div>{% endmacro %}

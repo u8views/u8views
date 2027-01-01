@@ -1,0 +1,33 @@
+/* Icon link: a link with a 16 px icon in front (the profile address on u8views, the GitHub address). The text is cut with an ellipsis. */
+.c-iconlink {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  font-size: var(--font-size-md);
+  line-height: var(--line-height-normal);
+  color: var(--color-text-muted);
+  text-decoration: none;
+}
+
+.c-iconlink:hover {
+  color: var(--color-text);
+}
+
+.c-iconlink__icon {
+  flex: none;
+  filter: var(--icon-filter);
+}
+
+.c-iconlink__text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (min-width: 768px) {
+  .c-iconlink {
+    font-size: var(--font-size-lg);
+  }
+}

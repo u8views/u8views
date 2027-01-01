@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        UPDATE profiles\n        SET deletion_requested_at = $2\n        WHERE id = $1\n          AND deletion_requested_at IS NULL\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "460a4e42a69d154149c520c4ca315e5dda4c10797034bf33019970d3ae69561c"
+}

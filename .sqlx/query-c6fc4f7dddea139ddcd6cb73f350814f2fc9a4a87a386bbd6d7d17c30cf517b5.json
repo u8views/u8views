@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT p.id AS id\n        FROM profiles AS p\n        WHERE p.deletion_requested_at <= $1\n        ORDER BY p.deletion_requested_at ASC\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "profiles",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "c6fc4f7dddea139ddcd6cb73f350814f2fc9a4a87a386bbd6d7d17c30cf517b5"
+}

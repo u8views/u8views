@@ -1,0 +1,80 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        UPDATE profile_view_counters AS c\n        SET total_views  = c.total_views + 1,\n            windows_hour = $2,\n            hour_views   = s.hour_views,\n            day_views    = s.day_views,\n            week_views   = s.week_views,\n            month_views  = s.month_views\n        FROM (\n            SELECT COALESCE(SUM(h.views) FILTER (WHERE h.hour >= $2), 0)::BIGINT AS hour_views,\n                   COALESCE(SUM(h.views) FILTER (WHERE h.hour >= $3), 0)::BIGINT AS day_views,\n                   COALESCE(SUM(h.views) FILTER (WHERE h.hour >= $4), 0)::BIGINT AS week_views,\n                   COALESCE(SUM(h.views), 0)::BIGINT                             AS month_views\n            FROM profile_hourly_views AS h\n            WHERE h.profile_id = $1\n              AND h.hour >= $5\n        ) AS s\n        WHERE c.profile_id = $1\n        RETURNING c.total_views AS total, c.hour_views AS hour, c.day_views AS day, c.week_views AS week, c.month_views AS month\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "total",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "profile_view_counters",
+            "name": "total_views"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "hour",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "profile_view_counters",
+            "name": "hour_views"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "day",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "profile_view_counters",
+            "name": "day_views"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "week",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "profile_view_counters",
+            "name": "week_views"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "month",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "profile_view_counters",
+            "name": "month_views"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Timestamptz",
+        "Timestamptz",
+        "Timestamptz",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "8a0e19dcee1b13cd4a0e6b51ee096b14ca65ed3f4c7ad128db49247581a9f505"
+}

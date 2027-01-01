@@ -1,0 +1,569 @@
+{% extends "base.html" %}
+{% import "components/ui.html" as ui %}
+{% block meta %}{{ ui::page_meta(text::STYLEGUIDE_TITLE, text::INDEX_DESCRIPTION) }}{% endblock %}
+{% block content %}
+{#- This page is developer documentation of the design system, in English only: it is not localized UI text (docs/design-system.md §3). -#}
+    <div class="c-page-header">
+      <div>
+        <h1 class="c-page-header__title">Design system</h1>
+        <p class="c-page-header__text">Tokens and components of u8views. Switch the theme in the header and check both. The rules: <code>docs/design-system.md</code>.</p>
+      </div>
+    </div>
+    <ul class="sg-nav">
+      <li><a href="#colors">Colors</a></li>
+      <li><a href="#type">Typography</a></li>
+      <li><a href="#scales">Spacing, radius, shadow</a></li>
+      <li><a href="#buttons">Buttons</a></li>
+      <li><a href="#fields">Fields</a></li>
+      <li><a href="#cards">Cards and stats</a></li>
+      <li><a href="#tables">Tables</a></li>
+      <li><a href="#navigation">Tabs and pager</a></li>
+      <li><a href="#feedback">Badges and alerts</a></li>
+      <li><a href="#code">Code and diff</a></li>
+      <li><a href="#page">Page header and section</a></li>
+      <li><a href="#charts">Charts</a></li>
+      <li><a href="#callouts">Callouts and banners</a></li>
+      <li><a href="#site">Counters, profile, user list</a></li>
+      <li><a href="#copy">Copy block</a></li>
+      <li><a href="#hero">Hero</a></li>
+      <li><a href="#footer">Footer</a></li>
+      <li><a href="#guide">Guide and mocks</a></li>
+      <li><a href="#links">Links and steps</a></li>
+      <li><a href="#appbar">Appbar</a></li>
+      <li><a href="#menu">Menu and avatar</a></li>
+      <li><a href="#layout">Layout primitives</a></li>
+    </ul>
+
+    <section class="c-section" id="colors">
+      <h2 class="c-section__title">Colors</h2>
+      <p class="sg-note">Roles, not hex codes: <code>var(--color-…)</code>. Every pair of text and background meets WCAG AA in both themes.</p>
+      <div class="c-card">
+        <div class="sg-grid">
+          {% for role in ["bg-page", "bg-surface", "bg-inset", "bg-hover", "text", "text-muted", "text-subtle", "border", "accent", "accent-soft", "action"] %}
+          <div class="sg-item"><div class="sg-swatch sg-swatch--{{ role }}"></div><span class="sg-name">--color-{{ role }}</span></div>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="c-card">
+        <p class="sg-note">Status colors: text, background (<code>-bg</code>), border (<code>-bd</code>); <code>--color-danger-solid</code> fills the danger button.</p>
+        <div class="sg-grid">
+          {% for role in ["danger", "danger-bg", "danger-bd", "danger-solid", "success", "success-bg", "success-bd", "warning", "warning-bg", "warning-bd", "info", "info-bg", "info-bd"] %}
+          <div class="sg-item"><div class="sg-swatch sg-swatch--{{ role }}"></div><span class="sg-name">--color-{{ role }}</span></div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <section class="c-section" id="type">
+      <h2 class="c-section__title">Typography</h2>
+      <p class="sg-note">Inter, weights 400 / 500 / 600. Page title 32 / 48, section 24 / 32, card title 22, text 18, dense interface 14–16.</p>
+      <div class="c-card">
+        {% for size in ["5xl", "4xl", "3xl", "2xl", "xl", "lg", "md", "sm", "xs"] %}
+        <div class="sg-sample"><p class="sg-type sg-type--{{ size }}">Track your GitHub profile views</p><span class="sg-name">--font-size-{{ size }}</span></div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="c-section" id="scales">
+      <h2 class="c-section__title">Spacing, radius, shadow</h2>
+      <div class="c-card c-stack">
+        {% for step in ["1", "2", "3", "4", "5", "6", "7", "8", "9"] %}
+        <div class="sg-sample"><div class="sg-bar sg-space--{{ step }}"></div><span class="sg-name">--space-{{ step }}</span></div>
+        {% endfor %}
+        <div class="sg-sample">
+          {% for radius in ["sm", "md", "lg", "pill"] %}
+          <div class="sg-item"><div class="sg-box sg-radius--{{ radius }}"></div><span class="sg-name">--radius-{{ radius }}</span></div>
+          {% endfor %}
+        </div>
+        <div class="sg-sample">
+          {% for depth in ["1", "2"] %}
+          <div class="sg-item"><div class="sg-elevated sg-shadow--{{ depth }}"></div><span class="sg-name">--shadow-{{ depth }}</span></div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <section class="c-section" id="buttons">
+      <h2 class="c-section__title">Buttons</h2>
+      <p class="sg-note"><code>&lt;button&gt;</code> or <code>&lt;a&gt;</code>. One primary action per block, the rest secondary; danger only for what destroys data.</p>
+      <div class="c-card c-stack">
+        <div class="c-cluster">
+          <button type="button" class="c-button">Primary</button>
+          <button type="button" class="c-button c-button--secondary">Secondary</button>
+          <button type="button" class="c-button c-button--danger">Danger</button>
+          <button type="button" class="c-button c-button--ghost">Ghost</button>
+          <button type="button" class="c-button c-button--secondary c-button--quiet">Quiet</button>
+          <a href="#buttons" class="c-button c-button--secondary">As a link</a>
+        </div>
+        <div class="c-cluster">
+          <button type="button" class="c-button c-button--sm">Small</button>
+          <button type="button" class="c-button">Medium</button>
+          <button type="button" class="c-button c-button--lg">Large</button>
+        </div>
+        <div class="c-cluster">
+          <button type="button" class="c-button" disabled>Disabled</button>
+          <button type="button" class="c-button c-button--secondary" disabled>Disabled</button>
+          <button type="button" class="c-button is-loading">Loading</button>
+          <a href="#buttons" class="c-button c-button--secondary" aria-disabled="true">Link, disabled</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="c-section" id="fields">
+      <h2 class="c-section__title">Fields</h2>
+      <div class="c-card c-stack">
+        <div class="c-field">
+          <label class="c-field__label" for="sg-name">Username</label>
+          <input id="sg-name" class="c-input" type="text" placeholder="octocat" aria-describedby="sg-name-hint">
+          <span id="sg-name-hint" class="c-field__hint">The GitHub login, as in the URL of your profile.</span>
+        </div>
+        <div class="c-field">
+          <label class="c-field__label" for="sg-url">Pull request URL</label>
+          <input id="sg-url" class="c-input" type="url" value="https://example.test/pull/" aria-invalid="true" aria-describedby="sg-url-error">
+          <span id="sg-url-error" class="c-field__error">Only a pull request of the profile repository is accepted.</span>
+        </div>
+        <div class="c-field">
+          <label class="c-field__label" for="sg-note">Note</label>
+          <textarea id="sg-note" class="c-input" rows="3"></textarea>
+        </div>
+        <div class="c-field">
+          <label class="c-field__label" for="sg-select">State</label>
+          <select id="sg-select" class="c-input"><option>Open</option><option>Merged</option><option>Declined</option></select>
+        </div>
+        <div class="c-field">
+          <label class="c-field__label" for="sg-copy">Value to copy</label>
+          <input id="sg-copy" class="c-input c-input--copy" type="text" readonly value="[![Views](https://example.test/badge.svg)](https://example.test/)">
+        </div>
+        <div class="c-field">
+          <label class="c-field__label" for="sg-off">Disabled</label>
+          <input id="sg-off" class="c-input" type="text" value="Not available" disabled>
+        </div>
+        <div class="c-field-row">
+          <div class="c-field">
+            <label class="c-field__label" for="sg-find">Search</label>
+            <input id="sg-find" class="c-input" type="search">
+          </div>
+          <button type="button" class="c-button">Find</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="c-section" id="cards">
+      <h2 class="c-section__title">Cards and stats</h2>
+      <div class="c-stack c-stack--lg">
+        <div class="c-card">
+          <div class="c-card__header">
+            <h3 class="c-card__title">Card with a header</h3>
+            <button type="button" class="c-button c-button--secondary c-button--sm">Action</button>
+          </div>
+          <p class="c-card__text">A card is a white surface with the radius 16. The padding is 16 on a phone and 24 from 768 px.</p>
+        </div>
+        <a href="#cards" class="c-card c-card--interactive">
+          <h3 class="c-card__title">Interactive card</h3>
+          <p class="c-card__text">The whole card is a link: a border and a shadow on hover.</p>
+        </a>
+        <div class="c-stat-row">
+          <div class="c-card">{{ ui::stat("1 284", "Registered", "+12%", "up") }}</div>
+          <div class="c-card">{{ ui::stat("956", "With a counter", "", "") }}</div>
+          <div class="c-card">{{ ui::stat("328", "Declined", "-4%", "down") }}</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="c-section" id="tables">
+      <h2 class="c-section__title">Tables</h2>
+      <p class="sg-note">The wrapper scrolls sideways on a narrow screen. Numbers are right-aligned (<code>c-table__num</code>).</p>
+      <div class="c-stack c-stack--lg">
+        <div class="c-card c-card--flush c-table-wrap">
+          <table class="c-table c-table--sticky-first">
+            <thead>
+              <tr><th>User</th><th>Registered</th><th class="c-table__num">Views</th><th>State</th><th>First seen</th><th>Last seen</th><th>Checked</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>octocat</td><td>Dec 11, 2026</td><td class="c-table__num">18 385</td><td>{{ ui::badge("success", "merged") }}</td><td>Dec 11, 2026</td><td>Dec 13, 2026</td><td>Dec 13, 2026</td></tr>
+              <tr><td>demo-30-6</td><td>Nov 13, 2026</td><td class="c-table__num">192</td><td>{{ ui::badge("info", "open") }}</td><td>Nov 14, 2026</td><td>Dec 12, 2026</td><td>Dec 12, 2026</td></tr>
+              <tr><td>demo-22-6</td><td>Nov 21, 2026</td><td class="c-table__num">0</td><td>{{ ui::badge("danger", "declined") }}</td><td>-</td><td>-</td><td>Dec 10, 2026</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="c-card c-card--flush c-table-wrap">
+          <table class="c-table c-table--dense">
+            <caption>Empty table, dense</caption>
+            <thead><tr><th>User</th><th>State</th></tr></thead>
+            <tbody><tr><td class="c-table__empty" colspan="2">Nothing here yet</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="c-section" id="navigation">
+      <h2 class="c-section__title">Tabs and pager</h2>
+      <div class="c-card c-stack">
+        <nav class="c-tabs" aria-label="Sections">
+          <a href="#navigation" class="c-tab" aria-current="page">Connected <span class="c-tab__count">42</span></a>
+          <a href="#navigation" class="c-tab">No counter <span class="c-tab__count">17</span></a>
+          <a href="#navigation" class="c-tab">Pull requests <span class="c-tab__count">5</span></a>
+        </nav>
+        <nav class="c-pager" aria-label="Pages">
+          <a href="#navigation" class="c-pager__link">Previous</a>
+          <span>Page 2 of 9</span>
+          <a href="#navigation" class="c-pager__link">Next</a>
+        </nav>
+      </div>
+    </section>
+
+    <section class="c-section" id="feedback">
+      <h2 class="c-section__title">Badges and alerts</h2>
+      <div class="c-card c-stack">
+        <div class="c-cluster">
+          {{ ui::badge("", "neutral") }}
+          {{ ui::badge("success", "merged") }}
+          {{ ui::badge("warning", "paused") }}
+          {{ ui::badge("danger", "failed") }}
+          {{ ui::badge("info", "queued") }}
+        </div>
+        {{ ui::alert("", "status", "Neutral", "A plain message in the flow of the page.") }}
+        {{ ui::alert("info", "status", "Information", "Open only a few pull requests a day.") }}
+        {{ ui::alert("success", "status", "Saved", "The pull request is registered.") }}
+        {{ ui::alert("warning", "status", "Rate limit", "GitHub asked to slow down; try again later.") }}
+        {{ ui::alert("danger", "alert", "Something went wrong", "The pull request URL does not belong to this profile.") }}
+      </div>
+    </section>
+
+    <section class="c-section" id="code">
+      <h2 class="c-section__title">Code and diff</h2>
+      <div class="c-stack">
+        <pre class="c-code">[![u8views](https://example.test/badge.svg)](https://example.test/octocat)</pre>
+        <pre class="c-code"><span class="c-diff__line">  # Hi there</span><span class="c-diff__line c-diff__line--removed">- old line</span><span class="c-diff__line c-diff__line--added">+ [![u8views](https://example.test/badge.svg)](https://example.test/octocat)</span></pre>
+      </div>
+    </section>
+
+    <section class="c-section" id="page">
+      <h2 class="c-section__title">Page header and section</h2>
+      <div class="c-card">
+        <div class="c-page-header">
+          <div>
+            <h3 class="c-page-header__title c-page-header__title--strong">Profiles</h3>
+            <p class="c-page-header__text">Registered accounts and their counters.</p>
+          </div>
+          <div class="c-page-header__actions">
+            <button type="button" class="c-button c-button--secondary">Export</button>
+            <button type="button" class="c-button">Add</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="c-section" id="charts">
+      <h2 class="c-section__title">Charts</h2>
+      <p class="sg-note">Drawn on the server (<code>src/chart.rs</code>) and colored by <code>--color-chart-series</code> / <code>--color-chart-fill</code>. On a phone the box scrolls, starting at the newest day. A big thing in a card: <code>c-card--roomy</code>. The heatmap (<code>chart::heatmap</code>, cells <code>c-chart__cell</code> and four shades <code>--1</code> to <code>--4</code>) shades a weekday-by-hour grid by the share of the busiest cell; a series of calendar months uses <code>month_bar_chart</code> and <code>month_area_chart</code>.</p>
+      <div class="c-stack">
+        <div class="c-card c-card--roomy"><div class="c-chart-box">{{ area_chart|safe }}</div></div>
+        <div class="c-card c-card--roomy"><div class="c-chart-box">{{ bar_chart|safe }}</div></div>
+        <div class="c-card c-card--roomy"><div class="c-chart-box">{{ heatmap|safe }}</div></div>
+      </div>
+    </section>
+
+    <section class="c-section" id="callouts">
+      <h2 class="c-section__title">Callouts and banners</h2>
+      <div class="c-stack c-stack--lg">
+        <section class="c-callout c-callout--surface">
+          <div>
+            <h3 class="c-callout__title">Track your views</h3>
+            <p class="c-callout__text">Receive, view and analyze your profile views.</p>
+          </div>
+          <a href="#callouts" class="c-button c-button--lg">Log in with GitHub</a>
+        </section>
+        <section class="c-callout">
+          <div>
+            <h3 class="c-callout__title">The dark callout</h3>
+            <p class="c-callout__text">The button on it is the secondary one.</p>
+          </div>
+          <a href="#callouts" class="c-button c-button--secondary c-button--lg">Log in with GitHub</a>
+        </section>
+        <div class="c-banner">
+          <figure class="c-banner__figure">
+            <img src="{{ crate::web::pages::asset_url("img/partners/come-back-alive.png") }}" alt="">
+            <figcaption class="c-banner__text">A picture, a short text and one action.</figcaption>
+          </figure>
+          <a href="#callouts" class="c-button c-button--lg">Donate</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="c-section" id="site">
+      <h2 class="c-section__title">Counters, profile, user list</h2>
+      <div class="c-stack c-stack--lg">
+        <div class="c-card c-stack">
+          <div class="c-counters">{{ ui::counter("Views per day", 17) }}{{ ui::counter("Views per week", 328) }}{{ ui::counter("Views per month", 986) }}</div>
+          <div class="c-counters c-counters--lg">{{ ui::counter("Views per day", 17) }}{{ ui::counter("Total views", 48656) }}</div>
+        </div>
+        <div class="c-card">
+          <div class="c-profile">
+            <img class="c-avatar c-avatar--lg" src="{{ crate::web::pages::asset_url("img/brand/logo-mark.svg") }}" width="128" height="128" alt="">
+            <div class="c-profile__info">
+              <h3 class="c-profile__name">octocat</h3>
+              <a href="#site" class="c-iconlink"><img class="c-iconlink__icon" src="{{ crate::web::pages::asset_url("img/brand/logo-mark.svg") }}" width="16" height="16" alt=""><span class="c-iconlink__text">u8views.com/github/octocat</span></a>
+              <a href="#site" class="c-iconlink"><img class="c-iconlink__icon" src="{{ crate::web::pages::asset_url("img/icons/github.svg") }}" width="16" height="16" alt=""><span class="c-iconlink__text">github.com/octocat</span></a>
+            </div>
+            <div class="c-counters">{{ ui::counter("Views per day", 17) }}{{ ui::counter("Total views", 48656) }}</div>
+          </div>
+        </div>
+        <div class="c-userlist">
+          <div class="c-userlist__head"><span>User</span><span>Badge</span><span class="c-userlist__time">Joined</span></div>
+          <ul class="c-userlist__rows">
+            <li class="c-userlist__row">
+              <div class="c-userlist__user">
+                <img class="c-avatar" src="{{ crate::web::pages::asset_url("img/brand/logo-mark.svg") }}" width="48" height="48" alt="">
+                <div class="c-userlist__info">
+                  <div class="c-userlist__name">octocat</div>
+                  <a href="#site" class="c-iconlink"><img class="c-iconlink__icon" src="{{ crate::web::pages::asset_url("img/icons/github.svg") }}" width="16" height="16" alt=""><span class="c-iconlink__text">github.com/octocat</span></a>
+                </div>
+              </div>
+              <div class="c-counters">{{ ui::counter("Views per day", 17) }}{{ ui::counter("per week", 328) }}</div>
+              <div class="c-userlist__time">19:00, Nov 13 2026</div>
+            </li>
+          </ul>
+        </div>
+        <div class="c-columns">
+          <div class="c-card">c-columns: two columns from 768 px</div>
+          <div class="c-card">One column below</div>
+        </div>
+        <div class="c-columns c-columns--3">
+          <div class="c-card">c-columns--3: three columns from 768 px</div>
+          <div class="c-card">One column below</div>
+          <div class="c-card">One column below</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="c-section" id="copy">
+      <h2 class="c-section__title">Copy block</h2>
+      <p class="sg-note">The script <code>frontend/js/guide.js</code> finds the <code>js-</code> classes; once the browser has copied, the button gets <code>is-copied</code> for two seconds.</p>
+      <div class="c-copy">
+        <h3 class="c-copy__title">Markdown</h3>
+        <div class="c-copy__box">
+          <p class="c-copy__text js-code-for-copy">[![u8views](https://example.test/badge.svg)](https://example.test/octocat)</p>
+          <button type="button" class="c-copy__button js-copy-code-button" aria-label="Copy">
+            <img src="{{ crate::web::pages::asset_url("img/icons/copy.svg") }}" width="24" height="24" alt="" class="c-copy__icon js-copy-code-check">
+            <img src="{{ crate::web::pages::asset_url("img/icons/check.svg") }}" width="24" height="24" alt="" class="c-copy__icon c-copy__done js-copy-code-done">
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="c-section" id="snippet">
+      <h2 class="c-section__title">Snippet to copy</h2>
+      <p class="sg-note"><code>ui::snippet_box</code>: <code>c-copy--compact</code> with <code>c-copy__text--pre</code>, for a text of several lines.</p>
+      {{ ui::snippet_box("Description", "First line\n\nSecond paragraph") }}
+    </section>
+
+    <section class="c-section" id="hero">
+      <h2 class="c-section__title">Hero</h2>
+      <p class="sg-note">The dark block of the home page. A button with an icon: <code>c-button__icon</code>; <code>c-button--compact</code> hides the label below 480 px; <code>c-hero__note</code> is a line of reassurance under the button.</p>
+      <div class="c-section__head">
+        <h3 class="c-section__title">c-section__head</h3>
+        <p class="c-section__text">A section title with a line of text under it (<code>c-section__text</code>).</p>
+      </div>
+      <div class="c-hero">
+        <h3 class="c-hero__title">Track your GitHub profile views</h3>
+        <p class="c-hero__text">Receive, view and analyze your profile views and profile performance statistics</p>
+        <a href="#hero" class="c-button c-button--secondary c-button--lg c-button--compact">
+          <img class="c-button__icon" src="{{ crate::web::pages::asset_url("img/icons/github.svg") }}" width="24" height="24" alt="">
+          <span class="c-button__label">Log in with GitHub</span>
+        </a>
+        <p class="c-hero__note">Public data only: your GitHub user ID and username.</p>
+      </div>
+      <div class="c-card c-stack">
+        <p class="c-card__text">The menu of a signed-in user (the same as in the header):</p>
+        {{ ui::user_menu("octocat", "583231", "sample-token") }}
+      </div>
+    </section>
+
+    <section class="c-section" id="footer">
+      <h2 class="c-section__title">Footer</h2>
+      <footer class="c-footer">
+        <div class="c-footer__inner">
+          <div class="c-footer__grid">
+            <div class="c-footer__brand">
+              <a href="#footer" class="c-footer__logo"><img src="{{ crate::web::pages::asset_url("img/brand/logo-wordmark.svg") }}" alt=""></a>
+              <p class="c-footer__text">Views counter and views statistics for your GitHub profile</p>
+              <img class="c-footer__map" src="{{ crate::web::pages::asset_url("img/ukraine/map.png") }}" alt="">
+            </div>
+            <nav class="c-footer__nav" aria-label="Demo">
+              <a href="#footer" class="c-footer__link">Registration statistics on u8views</a>
+              <a href="#footer" class="c-footer__link">View the project on GitHub <img src="{{ crate::web::pages::asset_url("img/icons/arrow-external.svg") }}" alt=""></a>
+            </nav>
+            <div class="c-footer__support">
+              <a href="#footer" class="c-footer__card"><figure class="c-footer__figure"><figcaption>Support</figcaption><img src="{{ crate::web::pages::asset_url("img/icons/arrow-external.svg") }}" alt=""></figure></a>
+            </div>
+          </div>
+          <div class="c-footer__legal"><span>© 2023–2026 u8views</span></div>
+        </div>
+      </footer>
+    </section>
+
+    <section class="c-section" id="guide">
+      <h2 class="c-section__title">Guide and mocks</h2>
+      <p class="sg-note">The guide of the home page. A step is <code>c-guide__step</code>; the server adds <code>is-done</code> (a done step may also be <code>is-compact</code>: only a one-line title, no help under it) or <code>is-current</code> (the step the user is on: an accent ring and title); <code>frontend/js/guide.js</code> toggles <code>is-hidden</code> on the list and <code>is-open</code> on the arrow. <code>c-gh</code> is a picture of a GitHub screen and keeps GitHub's light colors in both themes.</p>
+      <section class="c-guide">
+        <div class="c-guide__header">
+          <div class="c-guide__bar">
+            <h3 class="c-guide__title">Follow these steps to get started:</h3>
+            <button type="button" class="c-guide__toggle" aria-label="{{ text::GUIDE_TOGGLE }}" aria-expanded="false"><img src="{{ crate::web::pages::asset_url("img/icons/chevron-down.svg") }}" width="15" height="10" alt="" class="c-guide__arrow is-open"></button>
+          </div>
+        </div>
+        <ol class="c-guide__steps">
+          <li class="c-guide__step is-done is-compact">
+            <div class="c-guide__progress"><div class="c-guide__marker"><img class="c-guide__check" src="{{ crate::web::pages::asset_url("img/icons/check-circle.svg") }}" alt=""></div><div class="c-guide__line"></div></div>
+            <div class="c-guide__body">
+              <h4 class="c-guide__step-title">A done step, folded to a line</h4>
+            </div>
+          </li>
+          <li class="c-guide__step is-current">
+            <div class="c-guide__progress"><div class="c-guide__marker"><img class="c-guide__check" src="{{ crate::web::pages::asset_url("img/icons/check-circle.svg") }}" alt=""></div><div class="c-guide__line"></div></div>
+            <div class="c-guide__body">
+              <h4 class="c-guide__step-title">The current step</h4>
+              <p class="c-guide__text">The step the user is on.</p>
+            </div>
+          </li>
+          <li class="c-guide__step is-done">
+            <div class="c-guide__progress"><div class="c-guide__marker"><img class="c-guide__check" src="{{ crate::web::pages::asset_url("img/icons/check-circle.svg") }}" alt=""></div><div class="c-guide__line"></div></div>
+            <div class="c-guide__body">
+              <h4 class="c-guide__step-title">A done step</h4>
+              <p class="c-guide__text">The text under the title.</p>
+              <a href="#guide" class="c-guide__link">A link</a>
+            </div>
+          </li>
+          <li class="c-guide__step">
+            <div class="c-guide__progress"><div class="c-guide__marker"><img class="c-guide__check" src="{{ crate::web::pages::asset_url("img/icons/check-circle.svg") }}" alt=""></div><div class="c-guide__line"></div></div>
+            <div class="c-guide__body">
+              <h4 class="c-guide__step-title">A step to do</h4>
+              <div class="c-guide__panel c-gh">
+                <div class="c-gh__row">
+                  <div class="c-gh__field"><span class="c-gh__label">Owner <span class="c-gh__star">*</span></span><div class="c-gh__box"><select class="c-gh__select"><option>octocat</option></select></div></div>
+                  <span class="c-gh__slash">/</span>
+                  <div class="c-gh__field"><span class="c-gh__label">Repository name <span class="c-gh__star">*</span></span><div class="c-gh__box"><input class="c-gh__input" type="text" value="octocat" aria-label="Repository name"><svg class="c-gh__ok" width="24" height="25" viewBox="0 0 24 25" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M20 6.5L9 17.5L4 12.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+                </div>
+                <p class="c-gh__note"><span class="c-gh__strong">octocat/octocat</span> is a <em>special</em> repository.</p>
+                <p class="c-gh__note c-gh__note--success">A success note.</p>
+                <a href="#guide" class="c-gh__create">Create repository</a>
+                <ul class="c-gh__tabs"><li><a href="#guide" class="c-gh__tab is-current">OVERVIEW</a></li><li><a href="#guide" class="c-gh__tab">STARS</a></li></ul>
+                <div class="c-gh__profile">
+                  <div class="c-gh__side"><img class="c-gh__avatar" src="{{ crate::web::pages::asset_url("img/brand/logo-mark.svg") }}" width="96" height="96" alt=""><p class="c-gh__name">octocat</p><a href="#guide" class="c-gh__button">Edit profile</a></div>
+                  <div class="c-gh__main">
+                    <div class="c-gh__card"><p class="c-gh__card-title">octocat / README.md</p><a href="#guide" class="c-gh__edit">edit</a><p class="c-gh__heading">Hi there</p></div>
+                    <div class="c-gh__repo"><a href="#guide">octocat</a><span class="c-gh__chip">Public</span></div>
+                  </div>
+                </div>
+                <div class="c-gh__file">
+                  <div class="c-gh__file-tabs"><span class="c-gh__file-tab is-current">Edit file</span><span class="c-gh__file-tab">Preview</span></div>
+                  <ol class="c-gh__code"><li>### Hi there</li><li></li></ol>
+                </div>
+              </div>
+              <div class="c-guide__panel c-columns c-guide__panel--locked">
+                <div class="c-copy c-copy--locked">
+                  <h4 class="c-copy__title">Markdown</h4>
+                  <div class="c-copy__box"><p class="c-copy__text" aria-hidden="true">[![your-username profile views](https://example.test/api/v1/github/profiles/0000000/views/day-week-month-total-count.svg)](https://example.test/github/your-username)</p></div>
+                </div>
+                <div class="c-copy c-copy--locked">
+                  <h4 class="c-copy__title">HTML</h4>
+                  <div class="c-copy__box"><p class="c-copy__text" aria-hidden="true">&lt;a href=&quot;https://example.test/github/your-username&quot;&gt;&lt;img src=&quot;https://example.test/api/v1/github/profiles/0000000/views/day-week-month-total-count.svg&quot;&gt;&lt;/a&gt;</p></div>
+                </div>
+                <a href="#guide" class="c-button c-button--lg c-guide__lock">Log in</a>
+              </div>
+            </div>
+          </li>
+        </ol>
+      </section>
+      <p class="sg-note">A visitor's step: <code>c-guide__action</code> (the sign-in button) and <code>c-guide__more</code>, a native <code>&lt;details&gt;</code> with the longer help (<code>c-guide__more-toggle</code> is its summary, <code>c-guide__more-body</code> the body, <code>c-guide__help-title</code> a heading in it).</p>
+      <div class="c-guide__body">
+        <a href="#guide" class="c-button c-button--lg c-guide__action">Log in with GitHub</a>
+        <details class="c-guide__more">
+          <summary class="c-guide__more-toggle">No profile README yet? Here's how</summary>
+          <div class="c-guide__more-body">
+            <h4 class="c-guide__help-title">Create a public repository with the same name as your username</h4>
+            <div class="c-guide__panel"><p class="c-guide__text">The panels of the steps go here.</p></div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section class="c-section" id="links">
+      <h2 class="c-section__title">Links and steps</h2>
+      <div class="c-card c-stack c-measure">
+        <p class="c-card__text">A link in a text: <a href="#links" class="c-link">accent</a>, and a quieter one <a href="#links" class="c-link c-link--muted">muted</a>.</p>
+        <ol class="c-steps">
+          <li class="c-steps__item">Open the editor <a href="#links" class="c-link">Open</a></li>
+          <li class="c-steps__item">Paste the block at the end
+            <textarea readonly class="c-input c-input--copy" rows="2" aria-label="Block">[![u8views](https://example.test/badge.svg)](https://example.test/octocat)</textarea></li>
+          <li class="c-steps__item">Register the pull request</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="c-section" id="appbar">
+      <h2 class="c-section__title">Appbar</h2>
+      <p class="sg-note">The top bar of the admin (<code>templates/admin_base.html</code>); the real one sits at the top of <code>/admin</code>.</p>
+      <div class="c-card c-card--flush">
+        <header class="c-appbar">
+          <div class="c-appbar__inner">
+            <span class="c-appbar__brand"><img src="{{ crate::web::pages::asset_url("img/brand/logo-wordmark.svg") }}" height="32" alt=""> {{ ui::badge("info", "Admin") }}</span>
+            <nav class="c-appbar__nav" aria-label="Demo">
+              <a href="#appbar" class="c-appbar__link" aria-current="page">Profiles</a>
+              <a href="#appbar" class="c-appbar__link">Public site</a>
+            </nav>
+            <div class="c-appbar__tools"><button type="button" class="c-button c-button--secondary c-button--sm">Theme</button></div>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <section class="c-section" id="danger">
+      <h2 class="c-section__title">Danger zone</h2>
+      <p class="sg-note"><code>c-danger</code>: a native <code>&lt;details&gt;</code> at the bottom of a page for an action that cannot be taken back lightly (<code>c-danger__toggle</code> is the summary, <code>c-danger__body</code> the red-tinted body, <code>c-danger__text</code> its text). The action itself is a <code>c-button--danger</code> that leads to a confirmation page.</p>
+      <details class="c-danger">
+        <summary class="c-danger__toggle">Danger zone</summary>
+        <div class="c-danger__body">
+          <p class="c-danger__text">Hides your profile and your badge at once and erases your data after 30 days.</p>
+          <p><a href="#danger" class="c-button c-button--danger c-button--sm">Delete profile</a></p>
+        </div>
+      </details>
+    </section>
+
+    <section class="c-section" id="menu">
+      <h2 class="c-section__title">Menu and avatar</h2>
+      <div class="c-card c-stack">
+        <div class="c-cluster">
+          <img class="c-avatar c-avatar--sm" src="{{ crate::web::pages::asset_url("img/brand/logo-mark.svg") }}" width="24" height="24" alt="">
+          <img class="c-avatar" src="{{ crate::web::pages::asset_url("img/brand/logo-mark.svg") }}" width="48" height="48" alt="">
+          <img class="c-avatar c-avatar--lg" src="{{ crate::web::pages::asset_url("img/brand/logo-mark.svg") }}" width="128" height="128" alt="">
+        </div>
+        <details class="c-menu">
+          <summary class="c-button c-button--secondary c-menu__toggle">Open the menu</summary>
+          <div class="c-menu__panel">
+            <a href="#menu" class="c-menu__item">Profile</a>
+            <a href="#menu" class="c-menu__item">Settings</a>
+            <button type="button" class="c-menu__item">Log out</button>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section class="c-section" id="layout">
+      <h2 class="c-section__title">Layout primitives</h2>
+      <p class="sg-note"><code>c-container</code> (public 1216, <code>--admin</code> 1440, <code>--prose</code> 760), <code>c-stack</code> (vertical gap), <code>c-cluster</code> (a row that wraps), <code>c-visually-hidden</code>. This page uses them.</p>
+      <div class="c-card c-stack c-stack--sm">
+        <span class="c-measure sg-name">c-measure: the width of a line of text (760)</span>
+        <div class="c-page"><div class="c-card">c-page: the sections of a public page, 104 apart from 768 px (a stats or a profile page)</div><div class="c-card">The next section</div></div>
+        <span class="c-visually-hidden">Text for screen readers only.</span>
+        <div class="c-cluster c-cluster--between"><span>Left</span><span>Right</span></div>
+        <div class="c-cluster c-cluster--nowrap"><span>One</span><span>row</span><span>always</span></div>
+        <div>
+          <div class="c-container"><span class="sg-name">c-container</span></div>
+          <div class="c-container c-container--admin"><span class="sg-name">c-container c-container--admin</span></div>
+          <div class="c-container c-container--prose"><span class="sg-name">c-container c-container--prose</span></div>
+        </div>
+      </div>
+    </section>
+{% endblock %}

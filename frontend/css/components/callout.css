@@ -1,0 +1,49 @@
+/* Callout: a call to action with a title, a text and a button. Dark (--color-action) by default, --surface for a white card.
+   On the dark one the button is the secondary (white) one. Phone: a column; from 768 px a row with the button at the bottom right. */
+.c-callout {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-5);
+  padding: var(--space-5) var(--space-4);
+  color: var(--color-text-on-action);
+  background: var(--color-action);
+  border-radius: var(--radius-lg);
+}
+
+.c-callout__title {
+  margin: 0 0 var(--space-4);
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-tight);
+}
+
+.c-callout__text {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-normal);
+  opacity: 0.85;
+}
+
+.c-callout--surface {
+  color: var(--color-text);
+  background: var(--color-bg-surface);
+}
+
+.c-callout--surface .c-callout__text {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+@media (min-width: 768px) {
+  .c-callout {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: var(--space-6) var(--space-6) var(--space-7);
+  }
+
+  .c-callout__title {
+    font-size: var(--font-size-4xl);
+  }
+}

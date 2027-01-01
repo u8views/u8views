@@ -1,0 +1,303 @@
+/* Guide: the guide "Follow these steps": a header with a toggle and a list of steps. A step is a marker (a circle, a check when
+   the step is done), a line to the next step and a body. The server marks a step done with .is-done; frontend/js/guide.js
+   hides the list (.is-hidden on .js-guide) and turns the arrow (.is-open on .js-guide-visibility-state). */
+.c-guide {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.c-guide__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.c-guide__bar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.c-guide__title {
+  max-width: 440px;
+  margin: 0;
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-tight);
+}
+
+.c-guide__toggle {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-4);
+  color: var(--color-text-on-action);
+  background: var(--color-action);
+  border: 0;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: background var(--duration-base), transform var(--duration-base);
+}
+
+.c-guide__toggle:hover {
+  background: var(--color-action-hover);
+}
+
+.c-guide__toggle:active {
+  background: var(--color-action-active);
+}
+
+.c-guide__arrow.is-open {
+  transform: rotate(180deg);
+}
+
+.c-guide__steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-7);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.c-guide__steps.is-hidden {
+  display: none;
+}
+
+.c-guide__step {
+  display: flex;
+  gap: var(--space-4);
+}
+
+.c-guide__progress {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.c-guide__marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-7);
+  height: var(--space-7);
+  border: 2px solid var(--color-text-muted);
+  border-radius: var(--radius-pill);
+}
+
+.c-guide__check {
+  display: none;
+  width: var(--space-7);
+  height: var(--space-7);
+  max-width: none;
+  margin: -2px;
+}
+
+.c-guide__line {
+  flex: 1;
+  width: 2px;
+  background: var(--color-border);
+}
+
+.c-guide__step.is-done .c-guide__check {
+  display: block;
+}
+
+.c-guide__step.is-done .c-guide__line {
+  background: var(--color-success);
+}
+
+/* the last step leads nowhere: no line below its marker */
+.c-guide__step:last-child .c-guide__line {
+  display: none;
+}
+
+.c-guide__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  flex: 1;
+  min-width: 0;
+}
+
+.c-guide__step-title {
+  margin: 0;
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-tight);
+}
+
+.c-guide__text {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-normal);
+  color: var(--color-text-muted);
+}
+
+.c-guide__link {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--space-1);
+  font-size: var(--font-size-lg);
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+.c-guide__link:hover {
+  font-weight: var(--font-weight-medium);
+}
+
+.c-guide__panel {
+  padding: var(--space-4);
+  background: var(--color-bg-surface);
+  border-radius: var(--radius-lg);
+}
+
+.c-guide__panel > img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* inside a white panel the code boxes take the page color */
+.c-guide__panel .c-copy__box {
+  background: var(--color-bg-page);
+}
+
+/* a visitor: the badge code is a blurred placeholder (.c-copy--locked) and the sign-in button lies over it.
+   One column (below 768 px): the button shares the row of the second block (title + box) and is centered in it, so it lies on the box,
+   not on the block title; two columns: it is centered over both blocks. */
+.c-guide__panel--locked {
+  grid-template-rows: auto auto;
+}
+
+.c-guide__panel--locked > .c-copy:nth-child(1) {
+  grid-area: 1 / 1;
+}
+
+.c-guide__panel--locked > .c-copy:nth-child(2),
+.c-guide__lock {
+  grid-area: 2 / 1;
+}
+
+.c-guide__lock {
+  position: relative;
+  z-index: 1;
+  align-self: center;
+  justify-self: center;
+  white-space: nowrap;
+}
+
+/* the sign-in action of a visitor's step */
+.c-guide__action {
+  align-self: flex-start;
+}
+
+/* "Here's how": a native <details> under a step; closed, it is one link, open, the longer help (headings and panels) */
+.c-guide__more {
+  display: block;
+}
+
+.c-guide__more-toggle {
+  display: inline-block;
+  font-size: var(--font-size-lg);
+  color: var(--color-accent);
+  cursor: pointer;
+}
+
+.c-guide__more-toggle:hover {
+  font-weight: var(--font-weight-medium);
+}
+
+.c-guide__more-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.c-guide__help-title {
+  margin: 0;
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-tight);
+}
+
+@media (min-width: 768px) {
+  .c-guide {
+    gap: var(--space-6);
+  }
+
+  .c-guide__title {
+    font-size: var(--font-size-4xl);
+  }
+
+  .c-guide__header {
+    gap: var(--space-5);
+  }
+
+  .c-guide__step {
+    justify-content: flex-end;
+    gap: var(--space-8);
+  }
+
+  .c-guide__body {
+    flex: 0 1 800px;
+  }
+
+  .c-guide__step-title {
+    font-size: var(--font-size-3xl);
+  }
+
+  .c-guide__panel {
+    padding: var(--space-5) 29px;
+  }
+
+  .c-guide__panel--locked {
+    grid-template-rows: auto;
+  }
+
+  .c-guide__panel--locked > .c-copy:nth-child(1) {
+    grid-area: 1 / 1;
+  }
+
+  .c-guide__panel--locked > .c-copy:nth-child(2) {
+    grid-area: 1 / 2;
+  }
+
+  .c-guide__lock {
+    grid-area: 1 / 1 / 2 / 3;
+  }
+}
+
+/* The step the user is on (.is-current): an accent ring on the marker and an accent line. A done step with only a title (.is-compact)
+   is a quiet one-line summary: the help under it is left out by the server. */
+.c-guide__step.is-current .c-guide__marker {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 4px var(--color-accent-soft);
+}
+
+.c-guide__step.is-current .c-guide__step-title {
+  color: var(--color-accent);
+}
+
+/* the body is only a title: it is as tall as the marker and centered on it, and the line keeps a visible length to the next step */
+.c-guide__step.is-compact .c-guide__body {
+  justify-content: center;
+  min-height: var(--space-7);
+}
+
+.c-guide__step.is-compact .c-guide__line {
+  min-height: var(--space-4);
+}
+
+.c-guide__step.is-compact .c-guide__step-title {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-text-muted);
+}

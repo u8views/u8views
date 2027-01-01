@@ -1,0 +1,54 @@
+/* Profile card: the photo and the name with two links in a row (a column on a phone), the counters below; from 992 px the counters go right. */
+.c-profile {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-5);
+}
+
+.c-profile__info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.c-profile__name {
+  margin: 0;
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-tight);
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+/* a phone: the photo above the name */
+@media (max-width: 767px) {
+  .c-profile {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+  }
+}
+
+@media (min-width: 768px) {
+  .c-profile {
+    gap: var(--space-6);
+  }
+
+  .c-profile__name {
+    font-size: var(--font-size-3xl);
+  }
+
+  .c-profile > .c-counters {
+    flex-basis: 100%;
+  }
+}
+
+@media (min-width: 992px) {
+  .c-profile > .c-counters {
+    flex-basis: auto;
+    flex-wrap: nowrap;
+    margin-left: auto;
+  }
+}

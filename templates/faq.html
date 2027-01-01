@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block meta %}{{ ui::page_meta(text::FAQ_TITLE, text::FAQ_DESCRIPTION) }}{% endblock %}
+{% block robots %}{% endblock %}
+{% block structured_data %}<script type="application/ld+json">{{ json_ld|safe }}</script>{% endblock %}
+{% block canonical %}<link rel="canonical" href="{{ crate::env::site_url() }}/faq">
+<meta property="og:url" content="{{ crate::env::site_url() }}/faq">{% endblock %}
+{% block body_attrs %}{% if let Some(me) = session %} data-session-profile-username="{{ me.username }}"{% endif %}{% endblock %}
+{% block content %}
+    <div class="c-page">
+      <section class="c-stack c-stack--lg">
+        <div class="c-page-header">
+          <h1 class="c-page-header__title">{{ text::FAQ_HEADING }}</h1>
+        </div>
+        {% for item in faq %}
+        <div class="c-card c-card--roomy c-stack">
+          <h2 class="c-card__title">{{ item.question }}</h2>
+          <p class="c-card__text">{{ item.answer }}</p>
+          {% if let Some(link) = item.link %}<p><a href="{{ link.1 }}" class="c-link">{{ link.0 }}</a></p>{% endif %}
+        </div>
+        {% endfor %}
+      </section>
+    </div>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% import "components/ui.html" as ui %}
+{% block meta %}{{ ui::page_meta(text::BADGES_TITLE, text::BADGES_DESCRIPTION) }}{% endblock %}
+{% block robots %}{% endblock %}
+{% block canonical %}<link rel="canonical" href="{{ crate::env::site_url() }}/badges">
+<meta property="og:url" content="{{ crate::env::site_url() }}/badges">{% endblock %}
+{% block body_attrs %}{% if let Some(me) = session %} data-session-profile-username="{{ me.username }}"{% endif %}{% endblock %}
+{% block content %}
+    <div class="c-page">
+      <section class="c-stack c-stack--lg">
+        <div class="c-page-header">
+          <div>
+            <h1 class="c-page-header__title">{{ text::BADGES_HEADING }}</h1>
+            <p class="c-page-header__text">{{ text::BADGES_TEXT }}</p>
+            <p class="c-page-header__text">{{ text::BADGES_ONE_NOTE }}</p>
+            {% if session.is_none() %}
+            <p class="c-page-header__text">{{ text::BADGES_GUEST_NOTE }} <a href="/login/github" class="c-link">{{ text::NAV_SIGN_IN }}</a></p>
+            {% endif %}
+          </div>
+        </div>
+        {% for style in styles %}
+        <div class="c-card c-card--roomy c-stack">
+          <h2 class="c-card__title">{{ style.title }}</h2>
+          <p class="c-card__text">{{ style.text }}</p>
+          {% if let Some(example) = style.example %}
+          <p><img src="{{ example }}" alt="{{ text::BADGE_EXAMPLE_ALT }}: {{ style.title }}" height="20"></p>
+          {% endif %}
+          {% if session.is_none() %}
+          {{ ui::locked_copy_box(text::BADGE_CODE_MARKDOWN, style.markdown) }}
+          {% else %}
+          {{ ui::copy_box(text::BADGE_CODE_MARKDOWN, style.markdown) }}
+          {% endif %}
+        </div>
+        {% endfor %}
+      </section>
+    </div>
+{% endblock %}
+{% block scripts %}<script src="{{ crate::web::pages::asset_url("guide.js") }}" defer></script>{% endblock %}

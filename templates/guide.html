@@ -1,0 +1,223 @@
+{% import "components/ui.html" as ui %}
+{% macro repo_help(example, guide) %}
+    <p class="c-guide__text">{{ text::GUIDE_README_HINT }}</p>
+    <a href="{{ guide.create_repo_url }}" class="c-guide__link">{{ text::GUIDE_STEP2_LINK }} <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M7 17L17 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 7H17V17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <div class="c-guide__panel c-gh">
+        <div class="c-gh__row">
+            <div class="c-gh__field">
+                <label for="repository-owner" class="c-gh__label">{{ text::GUIDE_OWNER }} <span class="c-gh__star">*</span></label>
+                <div class="c-gh__box">
+                    <img src="{{ crate::web::pages::avatar_url(&example.provider_user_id, 48) }}" width="24" height="24" alt="">
+                    <select name="repository-owner" id="repository-owner" class="c-gh__select"><option value="{{ example.username }}">{{ example.username }}</option></select>
+                </div>
+            </div>
+            <span class="c-gh__slash">/</span>
+            <div class="c-gh__field">
+                <label for="repository_name" class="c-gh__label">{{ text::GUIDE_REPOSITORY_NAME }} <span class="c-gh__star">*</span></label>
+                <div class="c-gh__box">
+                    <input id="repository_name" class="c-gh__input" type="text" value="{{ example.username }}">
+                    <svg class="c-gh__ok" width="24" height="25" viewBox="0 0 24 25" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M20 6.5L9 17.5L4 12.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
+            </div>
+        </div>
+        <p class="c-gh__note">
+            <span class="c-gh__strong">{{ example.username }}/{{ example.username }}</span>
+            {{ text::GUIDE_REPO_IS_A }}<em>{{ text::GUIDE_REPO_SPECIAL }}</em>{{ text::GUIDE_REPO_DESCRIPTION }} <span class="c-gh__strong">{{ text::GUIDE_REPO_README }}</span> {{ text::GUIDE_REPO_TO_START }}
+        </p>
+        <a href="{{ guide.create_repo_url }}" class="c-gh__create">{{ text::GUIDE_CREATE_REPOSITORY }}</a>
+    </div>
+{% endmacro %}
+{% macro badge_markdown(example) %}[![{{ example.username }} profile views]({{ crate::env::site_url() }}/api/v1/github/profiles/{{ example.provider_user_id }}/views/day-week-month-total-count.svg)]({{ crate::env::site_url() }}/github/{{ example.username }}){% endmacro %}
+{% macro readme_help(example, guide) %}
+    <a href="{{ guide.edit_readme_url }}" class="c-guide__link">{{ guide.edit_readme_text }}</a>
+    <div class="c-guide__panel c-gh">
+        <ul class="c-gh__tabs">
+            <li><a href="https://github.com/{{ example.username }}" class="c-gh__tab is-current"><img width="10" height="10" src="{{ crate::web::pages::asset_url("img/gh-mock/tab-book.svg") }}" alt="">{{ text::GUIDE_NAV_OVERVIEW }}</a></li>
+            <li><a href="https://github.com/{{ example.username }}?tab=repositories" class="c-gh__tab"><img width="10" height="10" src="{{ crate::web::pages::asset_url("img/gh-mock/tab-repo.svg") }}" alt="">{{ text::GUIDE_NAV_REPOSITORIES }}</a></li>
+            <li><a href="https://github.com/{{ example.username }}?tab=projects" class="c-gh__tab"><img width="10" height="10" src="{{ crate::web::pages::asset_url("img/gh-mock/tab-project.svg") }}" alt="">{{ text::GUIDE_NAV_PROJECTS }}</a></li>
+            <li><a href="https://github.com/{{ example.username }}?tab=packages" class="c-gh__tab"><img width="10" height="10" src="{{ crate::web::pages::asset_url("img/gh-mock/tab-packages.svg") }}" alt="">{{ text::GUIDE_NAV_PACKAGES }}</a></li>
+            <li><a href="https://github.com/{{ example.username }}?tab=stars" class="c-gh__tab"><img width="10" height="10" src="{{ crate::web::pages::asset_url("img/gh-mock/tab-star.svg") }}" alt="">{{ text::GUIDE_NAV_STARS }}</a></li>
+        </ul>
+        <div class="c-gh__profile">
+            <div class="c-gh__side">
+                <img class="c-gh__avatar" src="{{ crate::web::pages::avatar_url(&example.provider_user_id, 192) }}" width="160" height="160" alt="{{ example.username }} {{ text::GUIDE_PROFILE_PHOTO_ALT }}">
+                <p class="c-gh__name">{{ example.username }}</p>
+                <a href="https://github.com/settings/profile" class="c-gh__button">Edit profile</a>
+            </div>
+            <div class="c-gh__main">
+                <div class="c-gh__card">
+                    <p class="c-gh__card-title"><span class="c-gh__strong">{{ example.username }}</span> / {{ text::GUIDE_README_FILE }}</p>
+                    <a href="{{ guide.edit_readme_url }}" class="c-gh__edit"><img src="{{ crate::web::pages::asset_url("img/gh-mock/edit.svg") }}" width="12" height="12" alt="{{ text::GUIDE_ALT_EDIT }}"></a>
+                    <p class="c-gh__heading">{{ text::GUIDE_HI_THERE }}</p>
+                </div>
+                <div>
+                    <p class="c-gh__card-title">{{ text::GUIDE_POPULAR_REPOSITORIES }}</p>
+                    <div class="c-gh__repo">
+                        <a href="https://github.com/{{ example.username }}/{{ example.username }}">{{ example.username }}</a>
+                        <span class="c-gh__chip">{{ text::GUIDE_PUBLIC }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <p class="c-guide__text">{{ text::GUIDE_STEP4_ADD }}</p>
+    <div class="c-guide__panel c-gh">
+        <p class="c-gh__note c-gh__note--success"><span class="c-gh__strong">{{ example.username }}/{{ example.username }}</span> {{ text::GUIDE_SPECIAL_REPO_NOTE }}</p>
+        <div class="c-gh__file">
+            <div class="c-gh__file-tabs">
+                <span class="c-gh__file-tab is-current"><img src="{{ crate::web::pages::asset_url("img/gh-mock/code.svg") }}" alt="" width="10" height="10">Edit file</span>
+                <span class="c-gh__file-tab"><img src="{{ crate::web::pages::asset_url("img/gh-mock/preview.svg") }}" alt="" width="10" height="10">Preview</span>
+            </div>
+            <ol class="c-gh__code">
+                <li>{{ text::GUIDE_HI_THERE_HEADING }}</li>
+                <li></li>
+                <li>[![Hits]({{ crate::env::site_url() }}/api/v1/github/profiles/{{ example.provider_user_id }}/views/day-week-month-total-count.svg)]({{ crate::env::site_url() }}/github/{{ example.username }})</li>
+            </ol>
+        </div>
+    </div>
+{% endmacro %}
+<section class="c-guide">
+    {% if session.is_none() %}
+    <div class="c-guide__header">
+        <div class="c-guide__bar">
+            <h2 class="c-guide__title">{{ text::GUIDE_GUEST_TITLE }}</h2>
+        </div>
+    </div>
+
+    <ol class="c-guide__steps">
+        <li class="c-guide__step">
+            <div class="c-guide__progress">
+                <div class="c-guide__marker"></div>
+                <div class="c-guide__line"></div>
+            </div>
+            <div class="c-guide__body">
+                <h3 class="c-guide__step-title">{{ text::GUIDE_GUEST_STEP1_TITLE }}</h3>
+                <p class="c-guide__text">{{ text::GUIDE_GUEST_STEP1_TEXT }}</p>
+                <a href="/login/github{% if referrer > 0 %}?referrer={{ referrer }}{% endif %}" class="c-button c-button--lg c-guide__action">
+                    <img class="c-button__icon" src="{{ crate::web::pages::asset_url("img/icons/github-white.svg") }}" width="24" height="24" alt="">
+                    {{ text::NAV_SIGN_IN }}
+                </a>
+            </div>
+        </li>
+        <li class="c-guide__step">
+            <div class="c-guide__progress">
+                <div class="c-guide__marker"></div>
+                <div class="c-guide__line"></div>
+            </div>
+            <div class="c-guide__body">
+                <h3 class="c-guide__step-title">{{ text::GUIDE_GUEST_STEP2_TITLE }}</h3>
+                <div class="c-guide__panel c-columns c-guide__panel--locked">
+                    <div class="c-copy c-copy--locked">
+                        <h4 class="c-copy__title">{{ text::BADGE_CODE_MARKDOWN }}</h4>
+                        <div class="c-copy__box">
+                            <p class="c-copy__text" aria-hidden="true">[![your-username profile views]({{ crate::env::site_url() }}/api/v1/github/profiles/0000000/views/day-week-month-total-count.svg)]({{ crate::env::site_url() }}/github/your-username)</p>
+                        </div>
+                    </div>
+                    <div class="c-copy c-copy--locked">
+                        <h4 class="c-copy__title">{{ text::BADGE_CODE_HTML }}</h4>
+                        <div class="c-copy__box">
+                            <p class="c-copy__text" aria-hidden="true">&lt;a href=&quot;{{ crate::env::site_url() }}/github/your-username&quot;&gt;&lt;img src=&quot;{{ crate::env::site_url() }}/api/v1/github/profiles/0000000/views/day-week-month-total-count.svg&quot; alt=&quot;your-username {{ text::PROFILE_BADGE_ALT }}&quot;&gt;&lt;/a&gt;</p>
+                        </div>
+                    </div>
+                    <a href="/login/github{% if referrer > 0 %}?referrer={{ referrer }}{% endif %}" class="c-button c-button--lg c-guide__lock">
+                        <img class="c-button__icon" src="{{ crate::web::pages::asset_url("img/icons/github-white.svg") }}" width="24" height="24" alt="">
+                        {{ text::NAV_SIGN_IN }}
+                    </a>
+                </div>
+            </div>
+        </li>
+        <li class="c-guide__step">
+            <div class="c-guide__progress">
+                <div class="c-guide__marker"></div>
+                <div class="c-guide__line"></div>
+            </div>
+            <div class="c-guide__body">
+                <h3 class="c-guide__step-title">{{ text::GUIDE_GUEST_STEP3_TITLE }}</h3>
+                <p class="c-guide__text">{{ text::GUIDE_GUEST_STEP3_TEXT }}</p>
+            </div>
+        </li>
+    </ol>
+    {% else %}
+    <div class="c-guide__header">
+        <div class="c-guide__bar">
+            <h2 class="c-guide__title">{{ text::GUIDE_TITLE }}</h2>
+            <button type="button" class="c-guide__toggle js-guide-toggle-button" aria-label="{{ text::GUIDE_TOGGLE }}" aria-expanded="{% if guide.collapsed %}false{% else %}true{% endif %}">
+                <img src="{{ crate::web::pages::asset_url("img/icons/chevron-down.svg") }}" width="15" height="10" alt="" class="c-guide__arrow js-guide-visibility-state{% if guide.collapsed %} is-open{% endif %}">
+            </button>
+        </div>
+    </div>
+
+    <ol class="c-guide__steps js-guide{% if guide.collapsed %} is-hidden{% endif %}"{% if guide.collapsed %} data-collapsed{% endif %}>
+        <li class="{{ guide.step_class(1) }}">
+            <div class="c-guide__progress">
+                <div class="c-guide__marker"><img class="c-guide__check" src="{{ crate::web::pages::asset_url("img/icons/check-circle.svg") }}" alt=""></div>
+                <div class="c-guide__line"></div>
+            </div>
+            <div class="c-guide__body">
+                {% if guide.is_compact(1) %}
+                <h3 class="c-guide__step-title">{{ guide.repo_done_title }}</h3>
+                {% else %}
+                <h3 class="c-guide__step-title">{{ text::GUIDE_STEP2_TITLE }}</h3>
+                {{ repo_help(example, guide) }}
+                {% endif %}
+            </div>
+        </li>
+        <li class="{{ guide.step_class(2) }}">
+            <div class="c-guide__progress">
+                <div class="c-guide__marker"><img class="c-guide__check" src="{{ crate::web::pages::asset_url("img/icons/check-circle.svg") }}" alt=""></div>
+                <div class="c-guide__line"></div>
+            </div>
+            <div class="c-guide__body">
+                <h3 class="c-guide__step-title">{{ text::GUIDE_STEP3_TITLE }}</h3>
+                {% if !guide.is_compact(2) %}
+                <div class="c-guide__panel c-columns">
+                            <div class="c-copy">
+                                <h4 class="c-copy__title">{{ text::BADGE_CODE_MARKDOWN }}</h4>
+                                <div class="c-copy__box">
+                                    <p class="c-copy__text js-code-for-copy">{{ badge_markdown(example) }}</p>
+                                    <button type="button" class="c-copy__button js-copy-code-button" aria-label="{{ text::GUIDE_ALT_COPY }}">
+                                <img src="{{ crate::web::pages::asset_url("img/icons/copy.svg") }}" width="24" height="24" alt="" class="c-copy__icon js-copy-code-check">
+                                <img src="{{ crate::web::pages::asset_url("img/icons/check.svg") }}" width="24" height="24" alt="" class="c-copy__icon c-copy__done js-copy-code-done">
+                            </button>
+                                </div>
+                            </div>
+                            <div class="c-copy">
+                                <h4 class="c-copy__title">{{ text::BADGE_CODE_HTML }}</h4>
+                                <div class="c-copy__box">
+                                    <p class="c-copy__text js-code-for-copy">&lt;a href=&quot;{{ crate::env::site_url() }}/github/{{ example.username }}&quot;&gt;&lt;img src=&quot;{{ crate::env::site_url() }}/api/v1/github/profiles/{{ example.provider_user_id }}/views/day-week-month-total-count.svg&quot; alt=&quot;{{ example.username }} {{ text::PROFILE_BADGE_ALT }}&quot;&gt;&lt;/a&gt;</p>
+                                    <button type="button" class="c-copy__button js-copy-code-button" aria-label="{{ text::GUIDE_ALT_COPY }}">
+                                <img src="{{ crate::web::pages::asset_url("img/icons/copy.svg") }}" width="24" height="24" alt="" class="c-copy__icon js-copy-code-check">
+                                <img src="{{ crate::web::pages::asset_url("img/icons/check.svg") }}" width="24" height="24" alt="" class="c-copy__icon c-copy__done js-copy-code-done">
+                            </button>
+                                </div>
+                            </div>
+                </div>
+                {% endif %}
+            </div>
+        </li>
+        <li class="{{ guide.step_class(3) }}">
+            <div class="c-guide__progress">
+                <div class="c-guide__marker"><img class="c-guide__check" src="{{ crate::web::pages::asset_url("img/icons/check-circle.svg") }}" alt=""></div>
+                <div class="c-guide__line"></div>
+            </div>
+            <div class="c-guide__body">
+                <h3 class="c-guide__step-title">{{ text::GUIDE_STEP4_TITLE }}</h3>
+                {% if !guide.is_compact(3) %}
+                {{ readme_help(example, guide) }}
+                {% endif %}
+            </div>
+        </li>
+        <li class="{{ guide.step_class(4) }}">
+            <div class="c-guide__progress">
+                <div class="c-guide__marker"><img class="c-guide__check" src="{{ crate::web::pages::asset_url("img/icons/check-circle.svg") }}" alt=""></div>
+                <div class="c-guide__line"></div>
+            </div>
+            <div class="c-guide__body">
+                <h3 class="c-guide__step-title">{{ text::GUIDE_STEP5_TITLE }}</h3>
+                <p class="c-guide__text">{{ text::GUIDE_STEP5_SUBTITLE }}</p>
+                <a href="/github/{{ example.username }}" class="c-guide__link">{{ text::GUIDE_STEP5_LINK }}</a>
+            </div>
+        </li>
+    </ol>
+    {% endif %}
+</section>

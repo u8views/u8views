@@ -1,0 +1,280 @@
+---
+# The production server from a fresh Ubuntu 26.04+ (a 1 vCPU / 1 GB / ~50 GB VPS).
+# Idempotent: re-run after any change here.
+#   first run (root, the key the host put in): U8VIEWS_NEW_HOST=<ip> just ansible::bootstrap
+#   later (deploy, sudo):                      U8VIEWS_NEW_HOST=<ip> just ansible::provision
+# Needs the collections ansible.posix and community.general (`pipx install ansible` has them).
+#
+# What it does: packages and security updates (reboot at 04:30 UTC when needed), swap, Docker with log limits, the `deploy` user
+# (docker group, key-only SSH), sshd without root and passwords, ufw (22 from ssh_allowed_cidrs, 80, 443), just, /var/www/u8views.
+# What it does NOT do: secrets (.env: `just generate-production-environment-file`), observability, off-site backups (not set up).
+- name: "u8views production server"
+  hosts: "prod"
+  become: true
+  vars:
+    deploy_user: "deploy"
+    app_dir: "/var/www/u8views"
+    # `just` comes as the vendor's release with a pinned SHA-256: a swapped or damaged download fails the task instead of landing in
+    # /usr/local/bin as root. To bump a version: take the digest of the asset from the release page (GitHub shows `sha256:...` under each
+    # asset) and change both values. This digest was compared with SHA256SUMS of the release and with the file itself (2026-12-28).
+    just_version: "1.60.0"
+    just_sha256: "c8f0c3c43a4ad4061857a491dce23427f2828f24cff2ebb6dd8d8024ba79a131"   # just-<version>-x86_64-unknown-linux-musl.tar.gz
+    # as large as the RAM: the 1 GB server must survive a spike (Postgres prefers RAM, swappiness below keeps swap for pressure only)
+    swap_size_mb: 1024
+    # The laptop key that may log in as deploy: U8VIEWS_SSH_KEY (full path to the private key, its .pub is read), else ~/.ssh/id_ed25519
+    deploy_ssh_public_key: "{{ lookup('file', (lookup('env', 'U8VIEWS_SSH_KEY') | default(lookup('env', 'HOME') + '/.ssh/id_ed25519', true)) + '.pub') }}"
+    # Who may reach port 22. Narrow it to your address (and keep the host's firewall group in line):
+    # -e '{"ssh_allowed_cidrs": ["203.0.113.7/32"]}'
+    ssh_allowed_cidrs: ["0.0.0.0/0", "::/0"]
+
+  handlers:
+    - name: "restart ssh"
+      ansible.builtin.service:
+        name: "ssh"
+        state: "restarted"
+    - name: "restart docker"
+      ansible.builtin.service:
+        name: "docker"
+        state: "restarted"
+
+  tasks:
+    # ─── System ───
+    - name: "Timezone UTC (logs and timers in one zone)"
+      community.general.timezone:
+        name: "Etc/UTC"
+
+    - name: "Packages up to date"
+      ansible.builtin.apt:
+        update_cache: true
+        upgrade: "safe"
+        cache_valid_time: 3600
+
+    - name: "Packages"
+      ansible.builtin.apt:
+        name:
+          - "ca-certificates"
+          - "curl"
+          - "jq"
+          - "rsync"
+          - "ufw"
+          - "unattended-upgrades"
+        state: "present"
+
+    - name: "Security updates every day"
+      ansible.builtin.copy:
+        dest: "/etc/apt/apt.conf.d/20auto-upgrades"
+        content: |
+          APT::Periodic::Update-Package-Lists "1";
+          APT::Periodic::Unattended-Upgrade "1";
+        mode: "0644"
+
+    - name: "Reboot after updates that need it, at night (every service has restart: unless-stopped)"
+      ansible.builtin.copy:
+        dest: "/etc/apt/apt.conf.d/52u8views-unattended"
+        content: |
+          Unattended-Upgrade::Automatic-Reboot "true";
+          Unattended-Upgrade::Automatic-Reboot-Time "04:30";
+        mode: "0644"
+
+    # Docker Engine, containerd and runc come from Docker's own apt repository, and unattended-upgrades takes only Ubuntu security by
+    # default: they would stay at the version of the day of provisioning, and a runc / containerd flaw is a way out of a container (the
+    # docker group is root here). `live-restore` (below) keeps the containers running while the daemon is upgraded. To upgrade at once:
+    # just docker-upgrade (on the server).
+    # Origins-Pattern, NOT Allowed-Origins: the latter is the legacy `origin:archive` format, and a key=value line in it crashes
+    # unattended-upgrade for every run (no automatic security updates at all). The "reads its config" task below fails the playbook if
+    # that ever breaks.
+    - name: "Docker CE and containerd are upgraded with the security updates"
+      ansible.builtin.copy:
+        dest: "/etc/apt/apt.conf.d/53u8views-docker"
+        content: |
+          Unattended-Upgrade::Origins-Pattern:: "origin=Docker,label=Docker CE,codename=${distro_codename}";
+        mode: "0644"
+
+    - name: "Swap file exists"
+      ansible.builtin.command: "fallocate -l {{ swap_size_mb }}M /swapfile"
+      args:
+        creates: "/swapfile"
+      register: "swapfile"
+
+    - name: "Swap file is swap"
+      ansible.builtin.shell: "chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile"
+      when: "swapfile.changed"
+
+    - name: "Swap on boot"
+      ansible.builtin.lineinfile:
+        path: "/etc/fstab"
+        line: "/swapfile none swap sw 0 0"
+
+    - name: "Swap only under pressure (Postgres prefers RAM)"
+      ansible.posix.sysctl:
+        name: "vm.swappiness"
+        value: "10"
+        sysctl_file: "/etc/sysctl.d/90-u8views.conf"
+
+    # ─── Docker ───
+    - name: "Docker apt repository"
+      ansible.builtin.deb822_repository:
+        name: "docker"
+        types: ["deb"]
+        uris: ["https://download.docker.com/linux/ubuntu"]
+        suites: ["{{ ansible_distribution_release }}"]
+        components: ["stable"]
+        architectures: ["amd64"]
+        signed_by: "https://download.docker.com/linux/ubuntu/gpg"
+
+    - name: "Apt cache with the Docker repository"
+      ansible.builtin.apt:
+        update_cache: true
+
+    - name: "Docker Engine and Compose"
+      ansible.builtin.apt:
+        name:
+          - "docker-ce"
+          - "docker-ce-cli"
+          - "containerd.io"
+          - "docker-buildx-plugin"
+          - "docker-compose-plugin"
+        state: "present"
+
+    # Needs the Docker repository and every apt.conf.d file above. --dry-run changes nothing and exits non-zero when the config cannot be
+    # read. Skipped in --check mode (a command does not run there).
+    - name: "unattended-upgrades reads its config (dry run; a crash here means no automatic security updates)"
+      ansible.builtin.command: "unattended-upgrade --dry-run"
+      changed_when: false
+
+    - name: "Docker daemon: log limits for any container, containers survive a dockerd upgrade"
+      ansible.builtin.copy:
+        dest: "/etc/docker/daemon.json"
+        content: |
+          {
+            "log-driver": "json-file",
+            "log-opts": { "max-size": "20m", "max-file": "5" },
+            "live-restore": true
+          }
+        mode: "0644"
+      notify: "restart docker"
+
+    - name: "Docker on boot"
+      ansible.builtin.service:
+        name: "docker"
+        state: "started"
+        enabled: true
+
+    - name: "just {{ just_version }}: download, SHA-256 checked (the justfile needs a newer one than Ubuntu ships)"
+      ansible.builtin.get_url:
+        url: "https://github.com/casey/just/releases/download/{{ just_version }}/just-{{ just_version }}-x86_64-unknown-linux-musl.tar.gz"
+        dest: "/var/tmp/just-{{ just_version }}.tar.gz"
+        checksum: "sha256:{{ just_sha256 }}"
+        mode: "0644"
+
+    - name: "just {{ just_version }}"
+      ansible.builtin.unarchive:
+        src: "/var/tmp/just-{{ just_version }}.tar.gz"
+        dest: "/usr/local/bin"
+        remote_src: true
+        include: ["just"]
+        creates: "/usr/local/share/just-{{ just_version }}"
+      # --check: get_url above did not download, so there is nothing to unpack yet
+      when: "not ansible_check_mode"
+
+    - name: "just version marker"
+      ansible.builtin.file:
+        path: "/usr/local/share/just-{{ just_version }}"
+        state: "touch"
+        modification_time: "preserve"
+        access_time: "preserve"
+
+    # ─── The deploy user ───
+    - name: "User {{ deploy_user }} (docker group = root on this host: guard its key like root's)"
+      ansible.builtin.user:
+        name: "{{ deploy_user }}"
+        shell: "/bin/bash"
+        groups: ["docker"]
+        append: true
+
+    - name: "SSH key of the laptop for {{ deploy_user }}"
+      ansible.posix.authorized_key:
+        user: "{{ deploy_user }}"
+        key: "{{ deploy_ssh_public_key }}"
+        exclusive: true
+
+    - name: "sudo without a password for {{ deploy_user }} (Ansible re-runs; docker already gives root)"
+      ansible.builtin.copy:
+        dest: "/etc/sudoers.d/90-{{ deploy_user }}"
+        content: "{{ deploy_user }} ALL=(ALL) NOPASSWD:ALL\n"
+        mode: "0440"
+        validate: "visudo -cf %s"
+
+    # ─── SSH: no root, no passwords ───
+    # 00-: sshd takes the first value it reads, and cloud images ship 50-cloud-init.conf with PasswordAuthentication yes
+    - name: "sshd: key-only, {{ deploy_user }} only"
+      ansible.builtin.copy:
+        dest: "/etc/ssh/sshd_config.d/00-u8views.conf"
+        content: |
+          PermitRootLogin no
+          PasswordAuthentication no
+          KbdInteractiveAuthentication no
+          AllowUsers {{ deploy_user }}
+        mode: "0644"
+      notify: "restart ssh"
+
+    # `sshd -t -o Include=...` is not supported, so the whole config (with the drop-in) is checked after writing; the ssh restart is a
+    # handler and runs only if every task passed
+    - name: "sshd config is valid (before ssh restarts)"
+      ansible.builtin.command: "sshd -t"
+      changed_when: false
+
+    # ─── Firewall ───
+    # Docker publishes ports past ufw (its own iptables chain): only caddy publishes any (80, 443); postgres is not published in production.
+    - name: "ufw: SSH from the allowed networks"
+      community.general.ufw:
+        rule: "allow"
+        port: "22"
+        proto: "tcp"
+        from_ip: "{{ item }}"
+      loop: "{{ ssh_allowed_cidrs }}"
+
+    - name: "ufw: HTTP, HTTPS (TCP and QUIC)"
+      community.general.ufw:
+        rule: "allow"
+        port: "{{ item.port }}"
+        proto: "{{ item.proto }}"
+      loop:
+        - { port: "80", proto: "tcp" }
+        - { port: "443", proto: "tcp" }
+        - { port: "443", proto: "udp" }
+
+    - name: "ufw: deny everything else, on"
+      community.general.ufw:
+        state: "enabled"
+        default: "deny"
+        direction: "incoming"
+
+    # ─── The application directory ───
+    - name: "{{ app_dir }}"
+      ansible.builtin.file:
+        path: "{{ app_dir }}"
+        state: "directory"
+        owner: "{{ deploy_user }}"
+        group: "{{ deploy_user }}"
+        mode: "0750"
+
+    - name: "Is there a .env"
+      ansible.builtin.stat:
+        path: "{{ app_dir }}/.env"
+      register: "dotenv"
+
+    - name: ".env: the deploy user only (secrets)"
+      ansible.builtin.file:
+        path: "{{ app_dir }}/.env"
+        owner: "{{ deploy_user }}"
+        group: "{{ deploy_user }}"
+        mode: "0600"
+      when: "dotenv.stat.exists"
+
+    - name: "Next steps by hand"
+      ansible.builtin.debug:
+        msg:
+          - "1. DNS: u8views.com (and www) -> this server; staging: staging.u8views.com"
+          - "2. From the laptop: just ship (staging: U8VIEWS_TARGET=staging); on the server: just generate-production-environment-file && just env-init-prod (staging: U8VIEWS_SITE_HOST=staging.u8views.com in front)"
+          - "3. From the laptop: just ship-restart"

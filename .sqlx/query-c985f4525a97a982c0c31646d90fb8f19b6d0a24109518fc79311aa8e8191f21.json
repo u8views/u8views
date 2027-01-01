@@ -1,0 +1,45 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT p.username AS username\n        FROM profiles AS p\n        INNER JOIN profile_view_counters AS c ON c.profile_id = p.id\n        WHERE p.provider = $1\n          AND p.deletion_requested_at IS NULL\n          AND c.total_views > 0\n        ORDER BY p.id ASC\n        OFFSET $2\n        LIMIT $3\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "username",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "profiles",
+            "name": "username"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        {
+          "Custom": {
+            "name": "git_provider",
+            "kind": {
+              "Enum": [
+                "github",
+                "gitlab",
+                "codeberg",
+                "gitea_com",
+                "bitbucket",
+                "sourcehut",
+                "gitee"
+              ]
+            }
+          }
+        },
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "c985f4525a97a982c0c31646d90fb8f19b6d0a24109518fc79311aa8e8191f21"
+}

@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        DELETE FROM profiles AS p\n        WHERE p.id = $1\n          AND p.deletion_requested_at <= $2\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "3c0f73c935cf8d04afe968d16cf2949957affff6531a4e842205463060932942"
+}

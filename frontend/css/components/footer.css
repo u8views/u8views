@@ -1,0 +1,118 @@
+/* Footer: the dark site footer: the logo with a line and the map, the links, the support cards, the copyright line.
+   Phone: one column; from 992 px three columns. */
+.c-footer {
+  color: var(--color-inverse-text);
+  background: var(--color-inverse-bg);
+}
+
+.c-footer__inner {
+  padding-top: var(--space-8);
+  padding-bottom: var(--space-4);
+}
+
+.c-footer__grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.c-footer__brand {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.c-footer__logo {
+  display: block;
+  line-height: 0;
+}
+
+.c-footer__text {
+  margin: 0;
+  max-width: 275px;
+  line-height: var(--line-height-normal);
+  color: var(--color-inverse-text-muted);
+}
+
+.c-footer__map {
+  display: block;
+  align-self: flex-start;
+  margin-top: var(--space-4);
+}
+
+.c-footer__nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  font-size: var(--font-size-lg);
+}
+
+.c-footer__link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--color-inverse-text);
+  text-decoration: none;
+}
+
+.c-footer__link:hover {
+  font-weight: var(--font-weight-semibold);
+}
+
+.c-footer__support {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.c-footer__card {
+  display: block;
+  padding: var(--space-4) var(--space-6) var(--space-4) var(--space-7);
+  color: var(--color-inverse-text);
+  text-decoration: none;
+  border: 1px solid var(--color-inverse-border);
+  border-radius: var(--radius-sm);
+  transition: border-color var(--duration-fast);
+}
+
+.c-footer__card:hover {
+  border-color: var(--color-inverse-text);
+}
+
+.c-footer__figure {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin: 0;
+}
+
+.c-footer__legal {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+  font-size: var(--font-size-sm);
+  color: var(--color-inverse-text-subtle);
+  border-top: 1px solid var(--color-inverse-divider);
+}
+
+@media (min-width: 992px) {
+  .c-footer__inner {
+    padding-top: var(--space-9);
+    padding-bottom: var(--space-5);
+  }
+
+  .c-footer__grid {
+    flex-direction: row;
+    justify-content: space-between;
+  }
+
+  .c-footer__nav {
+    width: 300px;
+  }
+
+  .c-footer__legal {
+    margin-top: var(--space-8);
+  }
+}

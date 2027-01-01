@@ -1,0 +1,44 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT m.month AS \"month!\",\n               SUM(m.views)::BIGINT AS \"views!\",\n               SUM(LEAST(m.views, $1))::BIGINT AS \"chart_views!\",\n               COUNT(*) AS \"active_profiles!\"\n        FROM (SELECT DATE_TRUNC('month', h.hour AT TIME ZONE 'UTC') AT TIME ZONE 'UTC' AS month,\n                     SUM(h.views)::BIGINT AS views\n              FROM profile_hourly_views AS h\n              GROUP BY 1, h.profile_id) AS m\n        GROUP BY m.month\n        ORDER BY m.month\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "month!",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "views!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "chart_views!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "active_profiles!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "39d161971bcbee412470ca08a64de13cb6d78fffc991e0df02fc9d9d2ade0be5"
+}

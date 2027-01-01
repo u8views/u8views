@@ -1,0 +1,236 @@
+# Two ways to run the same stack, picked by a compose profile (the justfile `compose` passes it from ENVIRONMENT in .env):
+#   dev     - locally: `app` is a build container with the source mounted; the service is a cargo binary started inside it
+#             (`just start mainserver`), plus docker-compose.development.override.yml
+#   runtime - production: one service per binary, shipped from the laptop (`just ship`, docker-compose.shipped.yml), restarted by Docker
+# postgres and caddy run in both.
+
+# The variables the binaries read (names: env.example; `just env-check` compares them). No per-service secrets exist yet; when a
+# secret is read by one service only, list it in that service's own `environment:` and not here, so a bug in one process does not
+# hand over the others' secrets.
+x-app-environment: &app-environment
+  ENVIRONMENT: ${ENVIRONMENT}
+  # inside the container the service listens on all interfaces; Caddy is the only thing that publishes a port
+  LISTEN_ADDR: 0.0.0.0:8080
+  # the service uses the DML-only role when DATABASE_APP_URL is set (production); `migrate` below keeps the owner of the schema
+  DATABASE_URL: ${DATABASE_APP_URL:-${DATABASE_URL}}
+  # the public host of this deployment: links, the code to embed, sitemaps (staging: staging.u8views.com)
+  SITE_HOST: ${SITE_HOST:-u8views.com}
+  RUST_LOG: ${RUST_LOG:-info}
+
+# Docker keeps each container's output (`just log mainserver` in production): 5 files x 20 MB at most, the disk never fills with logs
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "20m"
+    max-file: "5"
+    labels: "com.docker.compose.service"
+
+# A production service: runs the binaries shipped from the laptop (docker-compose.shipped.yml replaces `image` and mounts ./bin; the
+# placeholder below fails loudly if the overlay is missing), restarted after a crash and after a reboot.
+# init: tini as PID 1, so SIGTERM from `docker compose stop` reaches the binary instead of waiting 10 s for SIGKILL.
+#
+# Hardening and limits: the services only read (logs go to stdout, nothing is written to disk), so the root filesystem is read-only
+# (/tmp is a small tmpfs); no Linux capabilities and no new privileges; a leak in one service must not take Postgres down on a
+# 1 GB server: mem_limit (memswap_limit the same: a leaking process is killed and restarted, it does not push the host into swap),
+# a lower CPU weight than Postgres, and the OOM killer picks these first. mem_limit is a starting value: look at `just resources`
+# after the first week and adjust. No `cpus:`: Docker refuses a value above the host's CPU count.
+x-runtime: &runtime
+  image: u8views-shipped-only:none
+  profiles: ["runtime"]
+  init: true
+  restart: unless-stopped
+  environment: *app-environment
+  logging: *logging
+  read_only: true
+  tmpfs:
+    - /tmp:size=16m
+  cap_drop: [ALL]
+  security_opt:
+    - no-new-privileges:true
+  mem_limit: 128m
+  memswap_limit: 128m
+  pids_limit: 512
+  cpu_shares: 512
+  oom_score_adj: 500
+  depends_on:
+    postgres:
+      condition: service_healthy
+
+services:
+  app:
+    container_name: u8views_rust_app
+    profiles: ["dev"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: development
+      args:
+        UID: ${HOST_UID:-1000}
+        GID: ${HOST_GID:-1000}
+    image: u8views-app
+    working_dir: /workspace
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 2048
+    # Only what cargo and the binary use inside the container, not the whole repository: build scripts and proc-macros of dependencies
+    # run here, and with `.:/workspace` they could plant .git/hooks/pre-commit, change the justfile, .claude/ or scripts/ (all run on
+    # the host later, unreviewed) or read the local env file. Never mounted: `.`, .git, .claude, .github, docs, scripts, the
+    # justfile, the env files. A new path that cargo reads or writes (benches/, static/, ...) must be added here on purpose:
+    # read-only (:ro) unless cargo writes it. A single-file mount pins the inode: after an editor replaces such a file on the host the
+    # container still sees the old one; the justfile (`app-up`) notices and recreates the container.
+    volumes:
+      # written by cargo or the binaries
+      - ./src:/workspace/src
+      - ./tests:/workspace/tests
+      - ./migrations:/workspace/migrations
+      - ./.sqlx:/workspace/.sqlx
+      - ./logs:/workspace/logs
+      - ./Cargo.lock:/workspace/Cargo.lock
+      # read only
+      - ./templates:/workspace/templates:ro
+      - ./static:/workspace/static:ro
+      - ./Cargo.toml:/workspace/Cargo.toml:ro
+      - ./rust-toolchain.toml:/workspace/rust-toolchain.toml:ro
+      - ./clippy.toml:/workspace/clippy.toml:ro
+      - ./deny.toml:/workspace/deny.toml:ro
+      - cargo_home:/cargo
+      - cargo_target:/target
+    # All variables: the service runs inside this container (`just start`). The build commands run with the secrets unset (`scrub`
+    # in the justfile), so build scripts and proc-macros of dependencies do not see them.
+    environment:
+      <<: *app-environment
+      # the owner of the schema, for `sqlx migrate run` and the tests (#[sqlx::test] creates a scratch database per test)
+      DATABASE_URL: ${DATABASE_URL}
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
+      # the sign-in emulation, development only (the production service below does not get it)
+      DEV_GITHUB_USER: ${DEV_GITHUB_USER:-}
+      ADMIN_GITHUB_IDS: ${ADMIN_GITHUB_IDS:-}
+      GITHUB_API_TOKEN: ${GITHUB_API_TOKEN:-}
+      # queries are checked against the committed .sqlx cache, never against a live database (`just sqlx-prepare` is the exception)
+      SQLX_OFFLINE: "true"
+    expose:
+      - "8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: "sleep infinity"
+
+  # ─── production services (profile runtime) ───
+
+  mainserver:
+    <<: *runtime
+    container_name: u8views_mainserver
+    command: ["mainserver"]
+    # the GitHub OAuth application, the admin ids and the README-check token: read by this service only
+    environment:
+      <<: *app-environment
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
+      ADMIN_GITHUB_IDS: ${ADMIN_GITHUB_IDS:-}
+      GITHUB_API_TOKEN: ${GITHUB_API_TOKEN:-}
+    expose:
+      - "8080"
+    healthcheck:
+      # 127.0.0.1: busybox wget tries ::1 for localhost, mainserver listens on IPv4
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  # One-shot, never started by `up`: `just migrate-up` (a step of `just ship-up`) runs it before the service is recreated. The
+  # migrations come from the shipped build, next to the binaries. It connects as the owner of the schema, not as the DML-only role.
+  migrate:
+    <<: *runtime
+    container_name: u8views_migrate
+    profiles: ["tools"]
+    restart: "no"
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+    command: ["sqlx", "migrate", "run", "--source", "migrations"]
+
+  # ─── both environments ───
+
+  caddy:
+    container_name: u8views_caddy
+    # exact version and digest pinned: a deploy never jumps to another Caddy on its own; bump on purpose
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443/tcp"
+      # HTTP/3 (QUIC): Caddy serves it by itself, ufw opens 443/udp (scripts/ansible/provision.yml)
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    logging: *logging
+    # read-only root (certificates and config are in the volumes above, the admin socket of `just caddy-reload` in /run), only the
+    # capability to bind 80 / 443, no new privileges, a memory cap. The cap is what one visitor can make Caddy use up: every open TLS
+    # connection costs about 50 KB, so with 64 MB fewer than 2000 idle connections from one laptop got it killed, and with it the
+    # site and every badge; 256 MB took 6000 (measured 2026-12-28). `idle` in the Caddyfile closes the unused ones
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m
+      - /run:size=1m
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    memswap_limit: 256m
+    pids_limit: 512
+
+  postgres:
+    container_name: u8views_postgres
+    image: postgres:18.7@sha256:6ffe8a1f493d046f17c6ba72238347d9b9c63bf90d1dd385ecee394942eaf8bc
+    restart: unless-stopped
+    # JIT off (as the default will be in PostgreSQL 19): compiling a short query with LLVM costs more than the query. random_page_cost
+    # 1.1 instead of 4 (spinning disks): on SSD a random read costs about as much as a sequential one, so the planner prefers index
+    # lookups. Memory: the defaults are for the planned 1 GB VPS (a quarter of RAM for shared_buffers, the planner's cache estimate
+    # at half), a larger server sets its own in .env. max_connections 50: the service pool is 8, plus migrate and psql.
+    # The POSTGRES_* memory keys are also listed under environment: so `just env-check` sees them (the image ignores them).
+    command: >-
+      postgres
+      -c jit=off
+      -c random_page_cost=1.1
+      -c shared_buffers=${POSTGRES_SHARED_BUFFERS:-256MB}
+      -c effective_cache_size=${POSTGRES_EFFECTIVE_CACHE_SIZE:-512MB}
+      -c work_mem=${POSTGRES_WORK_MEM:-8MB}
+      -c max_connections=50
+    # the database is what must survive: the highest CPU weight, and the OOM killer spares it (the app services have +500). No
+    # mem_limit (shared_buffers and the page cache would hit it) and no cap_drop (the entrypoint chowns the data directory and drops
+    # root with gosu); no-new-privileges is compatible.
+    cpu_shares: 2048
+    oom_score_adj: -500
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_SHARED_BUFFERS: ${POSTGRES_SHARED_BUFFERS:-256MB}
+      POSTGRES_EFFECTIVE_CACHE_SIZE: ${POSTGRES_EFFECTIVE_CACHE_SIZE:-512MB}
+      POSTGRES_WORK_MEM: ${POSTGRES_WORK_MEM:-8MB}
+      # read by `just db-app-role` (psql inside this container), not by Postgres itself
+      POSTGRES_APP_PASSWORD: ${POSTGRES_APP_PASSWORD:-}
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      # crash recovery (WAL replay) after a reboot may take a minute: failures in this window do not count towards `unhealthy`
+      start_period: 45s
+    logging: *logging
+
+volumes:
+  postgres_data:
+  caddy_data:
+  caddy_config:
+  cargo_home:
+  cargo_target:
