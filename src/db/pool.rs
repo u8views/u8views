@@ -6,7 +6,7 @@
 //! extra `SET` round trip and no separate database roles.
 //!
 //! The values are constants in code (history is git; only a developer changes them). The badge queries take a few
-//! milliseconds (docs/adr/0002-view-counters.md), so the ceilings are low: a query that needs seconds is a bug here.
+//! milliseconds (docs/view-counters.md), so the ceilings are low: a query that needs seconds is a bug here.
 
 use std::time::Duration;
 

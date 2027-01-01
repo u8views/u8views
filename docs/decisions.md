@@ -1,7 +1,7 @@
 # Decisions
 
 How the service works and why. The code points here by the names of the sections; when a decision changes, change it here in the same commit.
-One has its own record: [the view counters](adr/0002-view-counters.md). The rules of the front end: [design-system.md](design-system.md).
+One has its own record: [the view counters](view-counters.md). The rules of the front end: [design-system.md](design-system.md).
 How it is deployed: [deploy.md](deploy.md).
 
 ## Scope
@@ -33,7 +33,8 @@ How it is deployed: [deploy.md](deploy.md).
   the monthly chart of `/stats` and the views per profile in its table take at most 10 000 views a month from one profile
   (`CHART_VIEWS_PER_PROFILE`), or that month would flatten the others and its average would describe nobody. The views in the table are
   all of them. Leaving out the top 5 profiles was worse: it took 10 to 28% from a usual month and kept the other spikes.
-- Another provider needs research first: does it have an image proxy, and with what `User-Agent`?
+- Another provider needs research first: does it have an image proxy, and with what `User-Agent`? A profile README is known on GitLab
+  (`<username>/<username>`), Codeberg and gitea.com (`<username>/.profile`), not on Bitbucket, SourceHut and Gitee.
 
 ## Sign-in
 
@@ -119,7 +120,7 @@ signed up, one per person, never again after it was closed.
 
 - **Custom badges** (color, label, style, dark variant, short numbers). A new address would read saved settings; the old ones stay as they are. The
   label only from the database, never from the URL: otherwise anyone could make an image with any text on our domain. No columns in
-  `profile_view_counters` for it (HOT updates, ADR 0002). An initial value of the counter will not be possible.
+  `profile_view_counters` for it (HOT updates, [view-counters.md](view-counters.md)). An initial value of the counter will not be possible.
 - **Other providers**: GitLab, Codeberg, gitea.com.
 - **Rate limits for badges**: when there is a reason for them.
 - **Stars of the repository** on the site: the widget of others is blocked by our CSP.

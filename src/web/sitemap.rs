@@ -15,7 +15,7 @@ use crate::provider::GitProvider;
 use crate::text;
 use crate::web::AppState;
 
-/// Profiles per sitemap file of the index (the protocol allows 50 000 URLs; the original uses 1024).
+/// Profiles per sitemap file of the index (the protocol allows 50 000 URLs).
 const PROFILES_PER_FILE: i64 = 1024;
 const PROFILES_MAX_LIMIT: i64 = 8096;
 

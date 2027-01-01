@@ -23,7 +23,7 @@
   line-height: 0;
 }
 
-/* the logo keeps the size of the original (118 x 37), 28 px high on a phone */
+/* the logo is 118 x 37, 28 px high on a phone */
 .c-appbar__brand img {
   width: auto;
   height: 28px;

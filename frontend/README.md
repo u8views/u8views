@@ -19,7 +19,7 @@ seo/                robots.txt, humans.txt (served from the root; the sitemaps a
 
 CSS files are concatenated in the order of `CSS_FILES` in `scripts/fe-sync.sh` into `static/style.css`; the order is the cascade order.
 
-Rules: colors only through the roles in `themes.css` (`--color-*`; the dark values appear twice there: keep them identical); everything else through the tokens of `tokens.css`; new styles are components in `css/components/` and page layout in `css/pages/` (rules: `docs/design-system.md`); no hex, `rgba()` or `--c-*` outside the palette files (`just fe-check`); no inline styles or scripts (CSP);
+Rules: colors only through the roles in `themes.css` (`--color-*`; the dark values appear twice there: keep them identical); everything else through the tokens of `tokens.css`; new styles are components in `css/components/` and page layout in `css/pages/` (rules: `docs/design-system.md`); no hex or `rgba()` outside the palette files (`just fe-check`); no inline styles or scripts (CSP);
 user-visible text comes from `src/text.rs` (exception for now: the long copy of the guide in `templates/guide.html`, not moved yet).
 
 ## Provenance and license

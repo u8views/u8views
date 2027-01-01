@@ -598,11 +598,10 @@ async fn the_stats_page_draws_the_registrations_chart(pool: PgPool) {
         page.body.contains("c-chart__line") && page.body.contains("c-chart__dot"),
         "the registrations are a smooth line with a point per day"
     );
-    // the design system (docs/design-system.md): a card with the chart, the sign-in callout for a visitor, no old classes
+    // the design system (docs/design-system.md): a card with the chart, the sign-in callout for a visitor
     assert!(page.body.contains("c-card c-card--roomy") && page.body.contains("c-chart-box"));
     assert!(page.body.contains("class=\"c-callout c-callout--surface\""));
     assert!(page.body.contains("<h1 class=\"c-page-header__title\">"));
-    assert!(!page.body.contains("stat-reg") && !page.body.contains("profile__statistics"));
     assert!(!page.body.contains("style=\""));
 }
 

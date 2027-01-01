@@ -45,7 +45,7 @@ dark_blocks_match() {
     [ -n "$media" ] && [ "$media" = "$explicit" ]
 }
 
-# Design system rule (docs/design-system.md): no hex colors or rgba() outside the palette files, and no reference to the retired palette (--c-*).
+# Design system rule (docs/design-system.md): no hex colors or rgba() outside the palette files.
 colors_clean() {
     local file name bad=0
     for file in frontend/css/*.css frontend/css/*/*.css; do
@@ -53,10 +53,6 @@ colors_clean() {
         name=${name%.css}
         if [ "$name" != themes ] && [ "$name" != tokens ] && grep -nE '#[0-9a-fA-F]{3,8}\b|rgba?\(' "$file" >&2; then
             echo "$file: colors only through the roles of themes.css (docs/design-system.md)" >&2
-            bad=1
-        fi
-        if grep -nE -- '--c-[0-9a-f]{6}' "$file" >&2; then
-            echo "$file: the old palette --c-* is retired, use the roles --color-* (docs/design-system.md)" >&2
             bad=1
         fi
     done

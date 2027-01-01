@@ -48,8 +48,6 @@ Statuses (messages, badges, fields with an error), each in three variants: `--co
 (border). Apart from them `--color-danger-solid`: the fill of a dangerous button with white text, the same in both themes. The values are in
 `themes.css`.
 
-The old palette `--c-xxxxxx-{bg,fg,bd}` is gone: `themes.css` sets the roles, and `just fe-check` forbids references to `--c-*`.
-
 ### 2.2 Scales
 
 | Axis | Tokens (px) | When |
@@ -74,7 +72,7 @@ Heading of a page (h1): 48 on a desktop, 32 on a phone; of a section (h2): 32 / 
 
 ## 3. Rules
 
-- Forbidden in `frontend/css` outside `themes.css` and `tokens.css`: hex colors and `rgba()`, and anywhere references to `--c-*`. `just fe-check`
+- Forbidden in `frontend/css` outside `themes.css` and `tokens.css`: hex colors and `rgba()`. `just fe-check`
   (part of `just verify`) checks it.
 - Forbidden: fractions of a pixel (`8.575px`), `!important` (the only exception: `prefers-reduced-motion` in `tokens.css`), a number as `z-index`,
   arbitrary radii.

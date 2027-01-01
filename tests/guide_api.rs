@@ -154,7 +154,7 @@ async fn a_visitor_who_is_not_signed_in_sees_the_steps(pool: PgPool) {
     assert!(body.contains("Public data only: your GitHub user ID and username."));
     assert!(
         !csp.contains("connect-src"),
-        "the browser does not call GitHub any more"
+        "the browser does not call GitHub"
     );
     assert_eq!(site.readme.calls(), 0);
 }

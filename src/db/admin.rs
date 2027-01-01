@@ -128,8 +128,7 @@ pub async fn request_deletion(
         &mut *tx,
         admin_provider_user_id,
         ACTION_PROFILE_DELETE,
-        Some(profile_id),
-        None,
+        profile_id,
         now,
     )
     .await?;
@@ -143,19 +142,17 @@ async fn log_action(
     executor: impl sqlx::PgExecutor<'_>,
     admin_provider_user_id: &str,
     action: &str,
-    profile_id: Option<i64>,
-    detail: Option<&str>,
+    profile_id: i64,
     now: OffsetDateTime,
 ) -> Result<(), sqlx::Error> {
     sqlx::query!(
         r#"
-        INSERT INTO admin_actions (admin_provider_user_id, action, profile_id, detail, created_at)
-        VALUES ($1, $2, $3, $4, $5)
+        INSERT INTO admin_actions (admin_provider_user_id, action, profile_id, created_at)
+        VALUES ($1, $2, $3, $4)
         "#,
         admin_provider_user_id,
         action,
         profile_id,
-        detail,
         now,
     )
     .execute(executor)

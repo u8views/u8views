@@ -164,7 +164,7 @@
   height: auto;
 }
 
-/* inside a white panel the code boxes take the page color, as in the original design */
+/* inside a white panel the code boxes take the page color */
 .c-guide__panel .c-copy__box {
   background: var(--color-bg-page);
 }

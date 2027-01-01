@@ -1,4 +1,4 @@
-//! Counting and reading profile views (docs/adr/0002-view-counters.md).
+//! Counting and reading profile views (docs/view-counters.md).
 //!
 //! `profile_view_counters` caches the rolling windows of `profile_hourly_views`. A view inside the cached hour only
 //! increments (one statement); the first view of a new hour recomputes the windows with one `SUM` and moves `windows_hour`.

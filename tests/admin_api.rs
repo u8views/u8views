@@ -293,13 +293,13 @@ async fn the_admin_deletes_a_profile_which_the_owner_can_bring_back(pool: PgPool
     // the journal says who did it and nothing about the letter; the same form sent again adds nothing
     let again = site.delete(alice, Some(ADMIN_SID), &csrf, "alice").await;
     assert_eq!(again.status, StatusCode::SEE_OTHER);
-    let journal: Vec<(String, Option<i64>, Option<String>)> = sqlx::query_as(
-        "SELECT admin_provider_user_id, profile_id, detail FROM admin_actions WHERE action = 'profile_delete'",
+    let journal: Vec<(String, i64)> = sqlx::query_as(
+        "SELECT admin_provider_user_id, profile_id FROM admin_actions WHERE action = 'profile_delete'",
     )
     .fetch_all(&site.pool)
     .await
     .unwrap();
-    assert_eq!(journal, [("1".to_owned(), Some(alice), None)]);
+    assert_eq!(journal, [("1".to_owned(), alice)]);
 
     // the owner signs in: the profile is back
     sign_in(&site.pool, "2", "Alice", at(12, 9)).await;

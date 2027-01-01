@@ -57,7 +57,7 @@
   color: var(--color-text-subtle);
 }
 
-/* the scrollbar of the list, as in the original design; its width is also the gutter of the header */
+/* the scrollbar of the list; its width is also the gutter of the header */
 .c-userlist__head::-webkit-scrollbar,
 .c-userlist__rows::-webkit-scrollbar {
   width: 10px;

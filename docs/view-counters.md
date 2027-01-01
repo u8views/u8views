@@ -1,7 +1,6 @@
-# ADR 0002. Window counters in `profile_view_counters` and a plain primary key of the hourly table
+# Window counters in `profile_view_counters` and a plain primary key of the hourly table
 
-Status: **accepted** (2026-12-03). It replaced ADR 0001, which is not in this repository; what remains of it is in "What came before".
-The benchmark scripts are not here either.
+Decided on 2026-12-03. The scripts of the benchmarks are not in this repository.
 
 ## Decision
 
@@ -16,7 +15,7 @@ change only when the hour does.
 
 ## What came before
 
-ADR 0001 compared ways to store the views per hour on 1 CPU and 1 GB of memory, with 80 million rows (10 000 profiles, every hour of a year):
+Ways to store the views per hour, compared on 1 CPU and 1 GB of memory with 80 million rows (10 000 profiles, every hour of a year):
 
 | | Table | Read of the windows, p50 | View and read, p50 / tps | Erasing a profile |
 |---|---|---|---|---|

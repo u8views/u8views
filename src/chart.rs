@@ -66,8 +66,7 @@ fn axis_label(value: i64, top_value: i64) -> String {
     }
 }
 
-/// What one point of a series is: a day (`December 05`, as the original: `toLocaleDateString("en-us", {day: "2-digit",
-/// month: "long"})`) or a calendar month (`Dec 2026`). Decides the labels and the id of the gradient of an area chart (two
+/// What one point of a series is: a day (`December 05`) or a calendar month (`Dec 2026`). Decides the labels and the id of the gradient of an area chart (two
 /// area charts on one page must not share an id).
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Step {
@@ -182,7 +181,7 @@ pub fn month_area_chart(points: &[TimeCount], title: &str) -> String {
     draw(points, title, Kind::Area, Step::Month)
 }
 
-/// The same series as a filled line (the views chart of the original design); every point has a dot with the same hover text.
+/// The same series as a filled line (the views chart); every point has a dot with the same hover text.
 pub fn area_chart(points: &[TimeCount], title: &str) -> String {
     draw(points, title, Kind::Area, Step::Day)
 }

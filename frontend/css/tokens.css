@@ -5,7 +5,7 @@
   /* the series of a chart follows the text color */
   --color-chart-series: var(--color-text);
 
-  /* spacing: 4-based; 104 is the section gap of the original design */
+  /* spacing: 4-based; 104 is the gap between sections */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -60,7 +60,7 @@
   --container-prose: 760px;
 }
 
-/* A visible focus ring for keyboard users, one for every control (the original reset only removed the ring for the mouse). */
+/* A visible focus ring for keyboard users, one for every control. */
 :focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;

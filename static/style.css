@@ -47,7 +47,7 @@
   --color-action-hover: #242b33;
   --color-action-active: #0b0d10;
   --color-focus: #0057ff;
-  /* On a dark surface (the footer, the hero): the same in both themes, like the original design */
+  /* On a dark surface (the footer, the hero): the same in both themes */
   --color-inverse-bg: #020111;
   --color-inverse-text: #ffffff;
   --color-inverse-text-muted: #c6cad2;
@@ -110,7 +110,7 @@
     --color-action-hover: #272e40;
     --color-action-active: #12151f;
     --color-focus: #8da0ff;
-    /* On a dark surface (the footer, the hero): the same in both themes, like the original design */
+    /* On a dark surface (the footer, the hero): the same in both themes */
     --color-inverse-bg: #07070b;
     /* The views counter (a black label and a blue value, as on the badge image) */
     --color-counter-border: #2b2b38;
@@ -150,7 +150,7 @@
   --color-action-hover: #272e40;
   --color-action-active: #12151f;
   --color-focus: #8da0ff;
-  /* On a dark surface (the footer, the hero): the same in both themes, like the original design */
+  /* On a dark surface (the footer, the hero): the same in both themes */
   --color-inverse-bg: #07070b;
   /* The views counter (a black label and a blue value, as on the badge image) */
   --color-counter-border: #2b2b38;
@@ -179,7 +179,7 @@
   /* the series of a chart follows the text color */
   --color-chart-series: var(--color-text);
 
-  /* spacing: 4-based; 104 is the section gap of the original design */
+  /* spacing: 4-based; 104 is the gap between sections */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -234,7 +234,7 @@
   --container-prose: 760px;
 }
 
-/* A visible focus ring for keyboard users, one for every control (the original reset only removed the ring for the mouse). */
+/* A visible focus ring for keyboard users, one for every control. */
 :focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
@@ -794,7 +794,7 @@ main {
   flex: none;
 }
 
-/* the icons of the original design are dark glyphs: on a light button they are inverted in the dark theme */
+/* the icons are dark glyphs: on a light button they are inverted in the dark theme */
 .c-button--secondary .c-button__icon,
 .c-button--ghost .c-button__icon {
   filter: var(--icon-filter);
@@ -1005,7 +1005,7 @@ textarea.c-input {
   overflow: hidden;
 }
 
-/* a card that carries one big thing (a chart): more air, as in the original design */
+/* a card that carries one big thing (a chart): more air */
 .c-card--roomy {
   padding: var(--space-5) var(--space-4);
 }
@@ -1423,7 +1423,7 @@ textarea.c-input {
   margin: 0;
 }
 
-/* a public page: its sections one under another with the generous gaps of the original design (104 between them from 768 px) */
+/* a public page: its sections one under another with generous gaps (104 between them from 768 px) */
 .c-page {
   display: flex;
   flex-direction: column;
@@ -1629,7 +1629,7 @@ textarea.c-input {
   line-height: 0;
 }
 
-/* the logo keeps the size of the original (118 x 37), 28 px high on a phone */
+/* the logo is 118 x 37, 28 px high on a phone */
 .c-appbar__brand img {
   width: auto;
   height: 28px;
@@ -2094,7 +2094,7 @@ textarea.c-input {
   color: var(--color-text-subtle);
 }
 
-/* the scrollbar of the list, as in the original design; its width is also the gutter of the header */
+/* the scrollbar of the list; its width is also the gutter of the header */
 .c-userlist__head::-webkit-scrollbar,
 .c-userlist__rows::-webkit-scrollbar {
   width: 10px;
@@ -2621,7 +2621,7 @@ textarea.c-input {
   height: auto;
 }
 
-/* inside a white panel the code boxes take the page color, as in the original design */
+/* inside a white panel the code boxes take the page color */
 .c-guide__panel .c-copy__box {
   background: var(--color-bg-page);
 }

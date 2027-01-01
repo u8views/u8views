@@ -68,7 +68,7 @@
   margin: 0;
 }
 
-/* a public page: its sections one under another with the generous gaps of the original design (104 between them from 768 px) */
+/* a public page: its sections one under another with generous gaps (104 between them from 768 px) */
 .c-page {
   display: flex;
   flex-direction: column;

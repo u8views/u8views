@@ -177,7 +177,7 @@ struct HistoryRow {
     created_at: String,
 }
 
-/// `15:04, Jan  2 2006` (UTC), the format of the original page.
+/// `15:04, Jan  2 2006` (UTC).
 fn history_time(time: OffsetDateTime) -> String {
     let time = time.to_offset(time::UtcOffset::UTC);
     format!(
@@ -237,7 +237,7 @@ struct ProfilePage {
     profile: ProfileSummary,
     counts: Counts,
     is_owner: bool,
-    /// the views chart and the referral chart (the original shows them to everyone, see `show_charts`)
+    /// the views chart and the referral chart (hidden only from an owner without views)
     show_charts: bool,
     /// the sign-ups chart: always for the owner, for others only when somebody signed up through the page
     show_referrals: bool,
@@ -562,7 +562,7 @@ async fn profile_page(
         month: c.month,
         total: c.total,
     });
-    // as in the original: the charts are hidden only on the owner's own page while it has no views yet
+    // the charts are hidden only on the owner's own page while it has no views yet
     let show_charts = counts.total > 0 || !is_owner;
     let show_referrals = show_charts && (is_owner || referrals.iter().any(|day| day.count > 0));
 

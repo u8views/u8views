@@ -30,7 +30,7 @@
   flex: none;
 }
 
-/* the icons of the original design are dark glyphs: on a light button they are inverted in the dark theme */
+/* the icons are dark glyphs: on a light button they are inverted in the dark theme */
 .c-button--secondary .c-button__icon,
 .c-button--ghost .c-button__icon {
   filter: var(--icon-filter);

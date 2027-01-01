@@ -1,4 +1,4 @@
-//! Time windows of the view counters (docs/decisions.md, "Counting views", docs/adr/0002-view-counters.md). All in UTC, all derived from one instant, so the
+//! Time windows of the view counters (docs/decisions.md, "Counting views", docs/view-counters.md). All in UTC, all derived from one instant, so the
 //! application passes plain parameters to SQL and the database never reads its own clock or time zone.
 
 use time::{Duration, OffsetDateTime, Time, UtcOffset, util};

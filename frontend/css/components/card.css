@@ -12,7 +12,7 @@
   overflow: hidden;
 }
 
-/* a card that carries one big thing (a chart): more air, as in the original design */
+/* a card that carries one big thing (a chart): more air */
 .c-card--roomy {
   padding: var(--space-5) var(--space-4);
 }
