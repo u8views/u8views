@@ -19,6 +19,36 @@
 {#- Counter: the "Views per day | 17" pill. Put several in <div class="c-counters">. -#}
 {% macro counter(label, value) %}<span class="c-counter"><span class="c-counter__label">{{ label }}</span><span class="c-counter__value">{{ value }}</span></span>{% endmacro %}
 
+{#- The numbers of a chart as a table, folded under it (the rows: chart::day_rows, chart::month_rows). `title` is the title of the chart. -#}
+{% macro chart_table(title, label, unit, rows) %}<details class="c-chart-data">
+  <summary class="c-chart-data__toggle">{{ text::CHART_TABLE_TOGGLE }}<span class="c-visually-hidden">: {{ title }}</span></summary>
+  <div class="c-chart-data__body c-table-wrap">
+    <table class="c-table c-table--dense c-table--fit" aria-label="{{ title }}">
+      <thead><tr><th scope="col">{{ label }}</th><th scope="col" class="c-table__num">{{ unit }}</th></tr></thead>
+      <tbody>
+        {%- for row in rows %}
+        <tr><th scope="row">{{ row.label }}</th><td class="c-table__num">{{ row.count }}</td></tr>
+        {%- endfor %}
+      </tbody>
+    </table>
+  </div>
+</details>{% endmacro %}
+
+{#- The same for the heatmap (the rows: chart::hour_rows). -#}
+{% macro heatmap_table(title, label, weekdays, rows) %}<details class="c-chart-data">
+  <summary class="c-chart-data__toggle">{{ text::CHART_TABLE_TOGGLE }}<span class="c-visually-hidden">: {{ title }}</span></summary>
+  <div class="c-chart-data__body c-table-wrap">
+    <table class="c-table c-table--dense c-table--sticky-first" aria-label="{{ title }}">
+      <thead><tr><th scope="col">{{ label }}</th>{% for day in weekdays %}<th scope="col" class="c-table__num">{{ day }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {%- for row in rows %}
+        <tr><th scope="row">{{ row.label }}</th>{% for count in row.counts %}<td class="c-table__num">{{ count }}</td>{% endfor %}</tr>
+        {%- endfor %}
+      </tbody>
+    </table>
+  </div>
+</details>{% endmacro %}
+
 {#- The menu of the signed-in user (the avatar; the profile, the GitHub page, sign out: a POST with the CSRF token of the session). The text comes from src/text.rs. -#}
 {% macro user_menu(username, provider_user_id, csrf) %}<details class="c-menu">
   <summary class="c-menu__toggle"><img class="c-avatar" src="{{ crate::web::pages::avatar_url(&provider_user_id, 48) }}" width="48" height="48" alt="{{ username }}"></summary>

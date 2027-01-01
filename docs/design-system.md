@@ -96,14 +96,14 @@ the rest is written with classes. **All of them are on `/styleguide`.**
 | Button | primary (black), secondary (white with a border), danger, ghost/link; sm/md/lg; hover, focus-visible, disabled, loading |
 | Field | input, textarea, select, readonly-copy (monospace), label, hint, error |
 | Card | basic, `--flush`, `--roomy` (one big thing: a chart), `--interactive`; Stat (number, label, change) |
-| Table | density, numbers on the right, hover, empty state, scroll wrapper |
+| Table | density, numbers on the right, as wide as the text (`--fit`), hover, empty state, scroll wrapper |
 | Tabs, Pager | `aria-current`, a counter in a tab |
 | Badge | neutral / success / warning / danger / info |
 | Alert | info / success / warning / danger |
 | Code / Diff | code block, added / removed lines |
 | Page header, Section | h1, description, actions; h2 |
 | Menu, Avatar | the profile menu on `<details>` (no JS), avatar 24/48/128 |
-| Chart | SVG made by the server (`src/chart.rs`) in `c-chart-box`: `c-chart`, `c-chart__line/area/bar/grid/label…`, the heatmap `c-chart__cell--1…4` (weekday × hour); the colors `--color-chart-series` and `--color-chart-fill`; on a narrow screen it scrolls from the newest day |
+| Chart | SVG made by the server (`src/chart.rs`) in `c-chart-box`: `c-chart`, `c-chart__line/area/bar/grid/label…`, the heatmap `c-chart__cell--1…4` (weekday × hour); the colors `--color-chart-series` and `--color-chart-fill`; on a narrow screen it scrolls from the newest day. Under a chart of real data: `c-chart-data`, a `<details>` with the same numbers as a table (macros `ui::chart_table`, `ui::heatmap_table`), because hover text is for a mouse only |
 | Callout, Banner | a call to action (dark by default, `--surface` is white; on the dark one the button is secondary); a banner with a picture, text and an action (the charity block) |
 | Link, Steps | `c-link` (`--muted`); a numbered list of actions `c-steps` / `c-steps__item` |
 | Appbar | the top bar of the admin (logo, links, theme, menu); on narrow screens the links go below the logo |

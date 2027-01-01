@@ -126,6 +126,12 @@ pub const STATS_HEATMAP_TITLE: &str =
 pub const STATS_HEATMAP_UNIT: &str = "UTC";
 pub const WEEKDAYS_SHORT: [&str; 7] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
+/// The fold under a chart. The name of the chart follows it for screen readers.
+pub const CHART_TABLE_TOGGLE: &str = "Show as a table";
+pub const CHART_COL_DAY: &str = "Day";
+pub const CHART_COL_SIGNUPS: &str = "Sign-ups";
+pub const STATS_HEATMAP_COL_HOUR: &str = "Hour (UTC)";
+
 pub const STATS_ENGINE_HEADING: &str = "Under the hood";
 pub const STATS_ENGINE_TEXT: &str = "The database behind the badges. Every profile keeps its views hour by hour, so this is the table that grows.";
 pub const STATS_ENGINE_TABLE: &str = "Hourly views table";

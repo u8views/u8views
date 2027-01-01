@@ -600,6 +600,21 @@ async fn the_stats_page_draws_the_registrations_chart(pool: PgPool) {
     );
     // the design system (docs/design-system.md): a card with the chart, the sign-in callout for a visitor
     assert!(page.body.contains("c-card c-card--roomy") && page.body.contains("c-chart-box"));
+    // the numbers of the charts as tables: all profiles, new profiles, the heatmap; the chart of months has a table of its own
+    assert_eq!(
+        page.body
+            .matches("<details class=\"c-chart-data\">")
+            .count(),
+        3
+    );
+    assert!(page.body.contains(
+        "Show as a table<span class=\"c-visually-hidden\">: New profiles per day, last month</span>"
+    ));
+    assert!(
+        page.body
+            .contains("<th scope=\"row\">March 10</th><td class=\"c-table__num\">1</td>")
+    );
+    assert!(page.body.contains("<th scope=\"row\">23:00</th>"));
     assert!(page.body.contains("class=\"c-callout c-callout--surface\""));
     assert!(page.body.contains("<h1 class=\"c-page-header__title\">"));
     assert!(!page.body.contains("style=\""));
@@ -626,6 +641,12 @@ async fn the_first_day_of_the_views_chart_is_a_whole_day(pool: PgPool) {
     }
     let page = h.get("/github/octocat", None).await;
     assert!(page.body.contains("February 10: 3<"));
+    // the same numbers as a table, the newest day first
+    let row = |day: &str, views: i64| {
+        let row = format!("<th scope=\"row\">{day}</th><td class=\"c-table__num\">{views}</td>");
+        page.body.find(&row).unwrap_or_else(|| panic!("no {row}"))
+    };
+    assert!(row("March 10", 0) < row("February 10", 3));
     assert!(!page.body.contains("February 09"));
     assert!(page.body.contains("March 10: 0<"));
 }
@@ -1332,6 +1353,8 @@ async fn the_home_page_says_why_and_shows_sample_charts_not_pictures(pool: PgPoo
     assert!(page.body.contains("Example badge"));
     // one sample chart (views); the sign-ups chart means nothing to a visitor who has no page yet
     assert_eq!(page.body.matches("<svg class=\"c-chart").count(), 1);
+    // made-up numbers need no table
+    assert!(!page.body.contains("c-chart-data"));
     assert!(!page.body.contains("More than a number"));
     assert!(!page.body.contains("signed up through your page"));
     // the guide (the way to get the badge) comes before the sample chart and the reasons

@@ -1,31 +1,32 @@
 version: 2
 
+# One pull request a month with everything. Security updates do not wait for it (a setting of the repository)
+multi-ecosystem-groups:
+  monthly:
+    schedule:
+      interval: "monthly"
+
 updates:
   - package-ecosystem: "cargo"
     directory: "/"
-    schedule:
-      interval: "weekly"
-    groups:
-      cargo-minor-patch:
-        update-types:
-          - "minor"
-          - "patch"
+    patterns: ["*"]
+    multi-ecosystem-group: "monthly"
 
   - package-ecosystem: "github-actions"
     directory: "/"
-    schedule:
-      interval: "weekly"
+    patterns: ["*"]
+    multi-ecosystem-group: "monthly"
 
   # Dockerfile: the Rust image. Bump it together with rust-toolchain.toml, the CI toolchain and docker-compose.shipped.yml
   - package-ecosystem: "docker"
     directory: "/"
-    schedule:
-      interval: "weekly"
+    patterns: ["*"]
+    multi-ecosystem-group: "monthly"
 
   - package-ecosystem: "docker-compose"
     directory: "/"
-    schedule:
-      interval: "weekly"
+    patterns: ["*"]
+    multi-ecosystem-group: "monthly"
     ignore:
       # A major version of the database needs a data migration: do it manually
       - dependency-name: "postgres"
